@@ -1,0 +1,892 @@
+<title>법인컨설팅 고객관리</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 좌측 사이드바 + 업무 영역. 좁은 화면에서는 상단 가로 메뉴로 바뀐다. */
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --surface-2:#eef2f7; --line:#dce3ec; --fg:#17212f; --muted:#5c6b7e;
+  --accent:#1f4f8f; --accent-soft:#e3ecf8; --accent-fg:#ffffff; --side:#14243b; --side-fg:#c9d6e8; --side-active:#24406a;
+  --ok:#1d7a4d; --ok-soft:#dff3e8; --warn:#a65f00; --warn-soft:#fdf0d9; --crit:#b42318; --crit-soft:#fde4e1; --idle:#6b7686; --idle-soft:#eceff3;
+  --font:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --surface:#171e29; --surface-2:#1e2735; --line:#2b3646; --fg:#e4eaf2; --muted:#93a1b3;
+  --accent:#6d9ee0; --accent-soft:#1f3048; --accent-fg:#0d1420; --side:#0b1018; --side-fg:#a9b8cc; --side-active:#1d2d45;
+  --ok:#5cc58e; --ok-soft:#173327; --warn:#e7a948; --warn-soft:#3a2a12; --crit:#f2766b; --crit-soft:#3d1b19; --idle:#97a2b1; --idle-soft:#252e3b;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171e29; --surface-2:#1e2735; --line:#2b3646; --fg:#e4eaf2; --muted:#93a1b3;
+  --accent:#6d9ee0; --accent-soft:#1f3048; --accent-fg:#0d1420; --side:#0b1018; --side-fg:#a9b8cc; --side-active:#1d2d45;
+  --ok:#5cc58e; --ok-soft:#173327; --warn:#e7a948; --warn-soft:#3a2a12; --crit:#f2766b; --crit-soft:#3d1b19; --idle:#97a2b1; --idle-soft:#252e3b;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.num{font-variant-numeric:tabular-nums}
+#app{min-height:100%}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.side{background:var(--side);color:var(--side-fg);padding-block:20px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:700;color:#fff;font-size:15px;padding:4px 10px 16px;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--side-fg);opacity:.8;letter-spacing:.04em}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:6px;color:var(--side-fg);text-decoration:none;font-weight:500}
+.nav a:hover{background:rgba(255,255,255,.06)}
+.nav a.on{background:var(--side-active);color:#fff}
+.nav .cnt{background:var(--crit);color:#fff;border-radius:999px;font-size:11px;padding:0 7px;line-height:18px}
+.side-foot{margin-top:auto;font-size:11px;padding:10px;opacity:.75}
+.main{min-width:0;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.topbar h1{font-size:20px;margin:0;letter-spacing:-.02em;margin-right:auto;text-wrap:balance}
+.search{flex:1 1 240px;max-width:360px;position:relative}
+.search input{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:var(--r);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{color:var(--crit)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:var(--r);padding:10px 14px;font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.panel h3{font-size:13.5px;margin:16px 0 8px;color:var(--muted);font-weight:600}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi.alert{border-color:var(--crit)}
+.kpi.alert .v{color:var(--crit)}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--idle-soft);color:var(--idle)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.crit{background:var(--crit-soft);color:var(--crit)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+td.wrap{white-space:normal;min-width:180px}
+th{background:var(--surface-2);font-weight:600;color:var(--muted);font-size:12px}
+tr:last-child td{border-bottom:0}
+tr.row-warn td:first-child{box-shadow:inset 3px 0 var(--warn)}
+tr.row-crit td:first-child{box-shadow:inset 3px 0 var(--crit)}
+tr.row-idle{opacity:.6}
+td.r,th.r{text-align:right}
+.link{color:var(--accent);cursor:pointer;font-weight:600;background:none;border:0;padding:0;text-align:left}
+.empty{color:var(--muted);padding:20px;text-align:center;font-size:13px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .t{flex:1;min-width:0}
+.li .t b{font-weight:600}
+.li .t div{color:var(--muted);font-size:12.5px}
+.sev{width:4px;align-self:stretch;border-radius:2px;background:var(--idle)}
+.sev.high{background:var(--crit)}.sev.mid{background:var(--warn)}.sev.low{background:var(--accent)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters select,.filters input{padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:9px 13px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.head-card{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;justify-content:space-between}
+.head-card h1{margin:0;font-size:22px;letter-spacing:-.02em}
+.head-card .meta{color:var(--muted);font-size:13px;display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld span{font-size:12px;color:var(--muted);font-weight:500}
+.fld input,.fld select,.fld textarea{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);width:100%;min-width:0}
+.fld textarea{min-height:84px;resize:vertical}
+.fld.chk{flex-direction:row;align-items:center;gap:8px}
+.fld.chk input{width:auto}
+.money{text-align:right;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.modal-bg{position:fixed;inset:0;background:rgba(10,16,26,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px));z-index:50;overflow-y:auto}
+.modal{background:var(--surface);border-radius:12px;width:min(760px,100%);padding:20px;border:1px solid var(--line)}
+.modal h2{margin:0 0 14px;font-size:17px}
+.kanban{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.col{background:var(--surface-2);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.col h4{margin:0;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px;font-size:13px;cursor:pointer}
+.card small{color:var(--muted);display:block}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cal .dow{background:var(--surface-2);font-size:12px;color:var(--muted);text-align:center;padding:6px 0;font-weight:600}
+.cal .day{min-height:92px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:4px;font-size:12px;cursor:pointer;min-width:0;background:var(--surface)}
+.cal .day:nth-child(7n+1){border-left:0}
+.cal .day.out{opacity:.4}
+.cal .day.today .dn{background:var(--accent);color:var(--accent-fg);border-radius:999px;padding:0 6px}
+.cal .day.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.cal .ev{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px;padding:0 4px;margin-top:2px;font-size:11px}
+.dots{display:none;gap:2px;margin-top:4px;flex-wrap:wrap}
+.dots i{width:6px;height:6px;border-radius:50%;display:block}
+.t-visit{background:var(--accent-soft);color:var(--accent)} .d-visit{background:var(--accent)}
+.t-expire{background:var(--crit-soft);color:var(--crit)} .d-expire{background:var(--crit)}
+.t-deadline{background:var(--warn-soft);color:var(--warn)} .d-deadline{background:var(--warn)}
+.t-task{background:var(--idle-soft);color:var(--idle)} .d-task{background:var(--idle)}
+.t-cert{background:var(--ok-soft);color:var(--ok)} .d-cert{background:var(--ok)}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--font)}
+.chart .grid-l{stroke:var(--line)}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--surface-2)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pipe{display:flex;gap:6px;flex-wrap:wrap}
+.pipe div{flex:1 1 90px;background:var(--surface-2);border-radius:6px;padding:8px;text-align:center;min-width:0}
+.pipe b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.pipe span{font-size:11.5px;color:var(--muted)}
+.bar{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:var(--r);z-index:80;font-size:13px;max-width:calc(100% - 32px)}
+.hint{font-size:12px;color:var(--muted)}
+.fin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 12px;cursor:pointer;font-size:12.5px}
+.seg button.on{background:var(--accent);color:var(--accent-fg)}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--muted)}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{position:sticky;top:env(safe-area-inset-top,0px);height:auto;flex-direction:row;align-items:center;padding-block:8px;padding-right:max(12px,env(safe-area-inset-right,0px));z-index:20;overflow-x:auto}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--side)}
+  .brand{padding:0 10px 0 4px;white-space:nowrap}.brand small{display:none}
+  .nav{flex-direction:row}
+  .nav a{white-space:nowrap;padding:7px 10px}
+  .side-foot{display:none}
+  .cal .day{min-height:54px}
+  .cal .ev{display:none}
+  .dots{display:flex}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="app"><div class="loading">고객 데이터를 불러오는 중…</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+const {useState,useEffect,useMemo,useRef} = React;
+const html = htm.bind(React.createElement);
+
+/* ───────── 기본 코드값 ───────── */
+const STATUS=['잠재','상담중','계약중','만료','보류','해지'];
+const STATUS_TONE={'잠재':'','상담중':'acc','계약중':'ok','만료':'warn','보류':'','해지':''};
+const STAGES=['최초상담','기업진단','제안','계약','실행','사후관리','재계약'];
+const SIZES=['소상공인','소기업','중기업','중견기업'];
+const SOURCES=['소개','세미나','DB','지인','기존고객','기타'];
+const FUND_STAGES=['검토','서류준비','신청','현장실사','승인','부결','실행','사후관리'];
+const FUND_AGENCIES=['중소벤처기업진흥공단','소상공인시장진흥공단','신용보증기금','기술보증기금','지역신용보증재단','지자체','시중은행 협약','기타'];
+const PROG_STAGES=['검토','사업계획서 작성','접수','서류평가','발표평가','선정','탈락','협약','수행','결과보고','정산'];
+const CERT_TYPES=['벤처기업','이노비즈','메인비즈','기업부설연구소','연구개발전담부서','여성기업','장애인기업','사회적기업','ISO 9001','ISO 14001','뿌리기업','직접생산확인','특허','상표','기타'];
+const DOC_TYPES=['사업자등록증','법인등기부등본','재무제표','정관','주주명부','계약서','인증서','기타'];
+const DEFAULT_ITEMS=['가지급금 정리','미처분이익잉여금 정리','명의신탁주식 환원','자기주식 취득','차등배당','임원 보수·퇴직금 규정 정비','정관 변경','가업승계','법인전환','기업부설연구소 설립','벤처·이노비즈·메인비즈 인증','정책자금 조달','세무 리스크 진단','노무 리스크 진단','특허·상표','신용등급 관리','재무구조 개선'];
+const DEFAULT_SETTINGS={
+  profile:{company:'',name:'',tel:'',email:'',address:'',logoUrl:''},
+  rules:{contractEnd:[60,30,7,0],visit:[1,0],noContact:[60,90],programDeadline:[14,7,3,1],fundStall:21,certExpiry:[90,30],insRenewal:[30],unpaid:[7,30]},
+  targets:{debt:200,current:100,eqRatio:30,loanDep:30,opMargin:5,netMargin:3,icr:1,growth:0,turnover:0.8,adv:5},
+  itemCodes:DEFAULT_ITEMS
+};
+
+/* ───────── 유틸 ───────── */
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-5);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parseD=s=>{if(!s)return null;const [y,m,d]=String(s).split('-').map(Number);if(!y||!m||!d)return null;return new Date(y,m-1,d)};
+const dday=s=>{const d=parseD(s);if(!d)return null;const t=parseD(today());return Math.round((d-t)/86400000)};
+const addDays=(s,n)=>{const d=parseD(s)||new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const N=v=>{const n=Number(v);return isFinite(n)?n:0};
+const won=v=>(v===''||v==null||isNaN(Number(v)))?'-':Number(v).toLocaleString('ko-KR');
+const wonShort=v=>{v=N(v);const a=Math.abs(v);if(a>=1e8)return (v/1e8).toFixed(a>=1e9?0:1).replace(/\.0$/,'')+'억';if(a>=1e4)return Math.round(v/1e4).toLocaleString('ko-KR')+'만';return v.toLocaleString('ko-KR')};
+const ddLabel=d=>d==null?'':d===0?'D-day':d>0?'D-'+d:'D+'+(-d);
+const ddTone=d=>d==null?'':d<0?'':d<=7?'crit':d<=30?'warn':'ok';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||'')||/^\/_blob\//.test(u||'')?u:'';
+const pct=v=>v==null||!isFinite(v)?'-':v.toFixed(1)+'%';
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ───────── 토스트 ───────── */
+let toastSet=null;
+function toast(msg){toastSet&&toastSet(msg);clearTimeout(toast._t);toast._t=setTimeout(()=>toastSet&&toastSet(''),3200)}
+
+/* ───────── 저장소 (db 캡빌리티, 없으면 브라우저 저장) ───────── */
+const API={};
+const queues={};
+function queue(key,fn){queues[key]=(queues[key]||Promise.resolve()).then(fn).catch(e=>{toast('저장하지 못했습니다: '+((e&&e.code)||(e&&e.message)||'오류'))});return queues[key]}
+const LS_KEY='corp-consult-dashboard-v1';
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'null')}catch(e){return null}}
+function lsSave(s){try{localStorage.setItem(LS_KEY,JSON.stringify({companies:s.companies,settings:s.settings,notif:s.notif}))}catch(e){}}
+function mergeSettings(s){const d=clone(DEFAULT_SETTINGS);if(!s)return d;return {...d,...s,profile:{...d.profile,...(s.profile||{})},rules:{...d.rules,...(s.rules||{})},targets:{...d.targets,...(s.targets||{})},itemCodes:(s.itemCodes&&s.itemCodes.length)?s.itemCodes:d.itemCodes}}
+
+function useStore(){
+  const [st,setSt]=useState({ready:false,mode:'loading',companies:[],settings:clone(DEFAULT_SETTINGS),notif:{dismissed:{},snooze:{}},stale:false,readOnly:false});
+  useEffect(()=>{
+    let unsubs=[],timer,dead=false;
+    (async()=>{
+      const db=(window.claude&&window.claude.use)?await window.claude.use('db').catch(()=>null):null;
+      if(dead)return;
+      if(!db){
+        const saved=lsLoad()||{};
+        let cur={ready:true,mode:'local',companies:saved.companies||[],settings:mergeSettings(saved.settings),notif:saved.notif||{dismissed:{},snooze:{}},stale:false,readOnly:false};
+        setSt(cur);
+        const upd=fn=>{setSt(p=>{const n={...p,...fn(p)};lsSave(n);return n})};
+        API.saveCompany=async c=>{c={...c,updatedAt:new Date().toISOString()};upd(p=>({companies:p.companies.some(x=>x.id===c.id)?p.companies.map(x=>x.id===c.id?c:x):[...p.companies,c]}))};
+        API.deleteCompany=async id=>upd(p=>({companies:p.companies.filter(x=>x.id!==id)}));
+        API.saveSettings=async s=>upd(()=>({settings:s}));
+        API.saveNotif=async n=>upd(()=>({notif:n}));
+        return;
+      }
+      try{const user=await window.claude.use('user');const can=user&&user.can?await user.can('data.write'):null;if(can===false)setSt(p=>({...p,readOnly:true}))}catch(e){}
+      timer=setTimeout(()=>setSt(p=>({...p,stale:true,ready:true})),10000);
+      let got={c:false};
+      unsubs.push(db.collection('companies').onSnapshot(snap=>{
+        const list=snap.docs.map(d=>({...d.data(),id:d.id}));
+        if(!snap.metadata.fromCache){clearTimeout(timer);got.c=true}
+        setSt(p=>({...p,ready:true,mode:'db',companies:list,stale:snap.metadata.fromCache&&p.stale}));
+      },e=>{clearTimeout(timer);setSt(p=>({...p,ready:true,mode:'db',stale:true}))}));
+      unsubs.push(db.doc('meta/settings').onSnapshot(s=>{setSt(p=>({...p,settings:mergeSettings(s.exists?s.data():null)}))},()=>{}));
+      unsubs.push(db.doc('meta/notif').onSnapshot(s=>{const d=s.exists?s.data():{};setSt(p=>({...p,notif:{dismissed:d.dismissed||{},snooze:d.snooze||{}}}))},()=>{}));
+      API.saveCompany=c=>{c=clone({...c,updatedAt:new Date().toISOString()});const id=c.id;delete c.id;return queue('c/'+id,()=>db.collection('companies').doc(id).set(c))};
+      API.deleteCompany=id=>queue('c/'+id,()=>db.collection('companies').doc(id).delete());
+      API.saveSettings=s=>queue('settings',()=>db.doc('meta/settings').set(clone(s)));
+      API.saveNotif=n=>queue('notif',()=>db.doc('meta/notif').set(clone(n)));
+    })();
+    return ()=>{dead=true;clearTimeout(timer);unsubs.forEach(u=>u())};
+  },[]);
+  return st;
+}
+
+/* ───────── 파생 값 ───────── */
+function derive(c){
+  const acts=c.activities||[];const visits=c.visits||[];const contracts=c.contracts||[];
+  const last=acts.map(a=>a.date).filter(Boolean).sort().pop()||c.lastContactManual||'';
+  const t=today();
+  const nextVisit=visits.filter(v=>!v.done&&v.date&&v.date>=t).map(v=>v.date).sort()[0]||'';
+  const active=contracts.filter(k=>k.end&&dday(k.end)>=-30).sort((a,b)=>a.end<b.end?-1:1);
+  const end=active.length?active[0].end:(contracts.map(k=>k.end).filter(Boolean).sort().pop()||'');
+  const fee=contracts.reduce((s,k)=>s+N(k.feeTotal),0);
+  const unpaidContracts=contracts.reduce((s,k)=>s+Math.max(0,N(k.feeTotal)-N(k.paid)),0);
+  const funds=c.funds||[];
+  const fundFee=funds.filter(f=>['승인','실행','사후관리'].includes(f.stage)).reduce((s,f)=>s+Math.max(0,Math.round(N(f.approvedAmt)*N(f.feeRate)/100)-N(f.feePaid)),0);
+  const region=(c.addr||'').split(/\s+/)[0]||'';
+  return {last,nextVisit,end,endD:dday(end),fee,unpaid:unpaidContracts+fundFee,region,sinceContact:last?-dday(last):null};
+}
+
+/* ───────── 재무비율 ───────── */
+const BS_FIELDS=[['currentAssets','유동자산'],['advances','└ 가지급금 (유동자산 중)'],['nonCurrentAssets','비유동자산'],['currentLiab','유동부채'],['suspense','└ 가수금 (유동부채 중)'],['nonCurrentLiab','비유동부채'],['loans','차입금 (부채 중)'],['capital','자본금'],['retained','이익잉여금'],['otherEquity','기타 자본']];
+const IS_FIELDS=[['revenue','매출액'],['prevRevenue','전기 매출액'],['cogs','매출원가'],['sga','판매비와관리비'],['interest','이자비용'],['pretax','법인세차감전이익'],['netIncome','당기순이익'],['depreciation','감가상각비']];
+const ALL_ACCTS=[...BS_FIELDS,...IS_FIELDS];
+const acctLabel=k=>(ALL_ACCTS.find(a=>a[0]===k)||[,k])[1].replace('└ ','');
+const RATIOS=[
+  {k:'debt',label:'부채비율',grp:'안정성',op:'<=',unit:'%',f:v=>v.eq>0?v.liab/v.eq*100:null},
+  {k:'current',label:'유동비율',grp:'안정성',op:'>=',unit:'%',f:v=>v.currentLiab>0?v.currentAssets/v.currentLiab*100:null},
+  {k:'eqRatio',label:'자기자본비율',grp:'안정성',op:'>=',unit:'%',f:v=>v.assets>0?v.eq/v.assets*100:null},
+  {k:'loanDep',label:'차입금의존도',grp:'안정성',op:'<=',unit:'%',f:v=>v.assets>0?v.loans/v.assets*100:null},
+  {k:'opMargin',label:'매출액영업이익률',grp:'수익성',op:'>=',unit:'%',f:v=>v.revenue>0?v.op/v.revenue*100:null},
+  {k:'netMargin',label:'매출액순이익률',grp:'수익성',op:'>=',unit:'%',f:v=>v.revenue>0?v.netIncome/v.revenue*100:null},
+  {k:'icr',label:'이자보상배율',grp:'수익성',op:'>=',unit:'배',f:v=>v.interest>0?v.op/v.interest:null},
+  {k:'growth',label:'매출액증가율',grp:'성장성',op:'>=',unit:'%',f:v=>v.prevRevenue>0?(v.revenue-v.prevRevenue)/v.prevRevenue*100:null},
+  {k:'turnover',label:'총자산회전율',grp:'활동성',op:'>=',unit:'회',f:v=>v.assets>0?v.revenue/v.assets:null},
+  {k:'adv',label:'가지급금 비율',grp:'리스크',op:'<=',unit:'%',f:v=>v.assets>0?v.advances/v.assets*100:null},
+];
+function finVals(bs,is,adjs){
+  const v={};ALL_ACCTS.forEach(([k])=>v[k]=N((bs||{})[k]??(is||{})[k]));
+  (adjs||[]).forEach(a=>{if(!a.include)return;if(a.acct1)v[a.acct1]=N(v[a.acct1])+N(a.delta1);if(a.acct2)v[a.acct2]=N(v[a.acct2])+N(a.delta2)});
+  v.assets=v.currentAssets+v.nonCurrentAssets;v.liab=v.currentLiab+v.nonCurrentLiab;v.eq=v.capital+v.retained+v.otherEquity;v.op=v.revenue-v.cogs-v.sga;
+  return v;
+}
+function calcRatios(v){const o={};RATIOS.forEach(r=>o[r.k]=r.f(v));return o}
+const fmtRatio=(r,x)=>x==null||!isFinite(x)?(r.k==='debt'&&x==null?'-':'-'):r.unit==='%'?x.toFixed(1)+'%':x.toFixed(2)+r.unit;
+function ratioOk(r,x,t){if(x==null||!isFinite(x)||t==null||t==='')return null;return r.op==='<='?x<=Number(t):x>=Number(t)}
+
+/* ───────── 알림 규칙 엔진 ───────── */
+function bucketBefore(d,T){const ts=[...T].map(Number).sort((a,b)=>a-b);if(d>ts[ts.length-1])return null;const b=ts.find(t=>d<=t);return b==null?'over':'D'+b}
+function computeAlerts(companies,settings,notif,includeHidden){
+  const R=settings.rules;const out=[];const t=today();
+  const push=(a)=>{a.id=a.id.replace(/[^A-Za-z0-9_\-:.]/g,'');out.push(a)};
+  companies.forEach(c=>{
+    const dv=derive(c);const cn=c.name||'(상호 없음)';
+    (c.contracts||[]).forEach(k=>{const d=dday(k.end);if(d==null||d<-30)return;const b=bucketBefore(d,R.contractEnd);if(!b)return;
+      push({id:'ce.'+c.id+'.'+k.id+'.'+b,cid:c.id,type:'계약 만료',title:cn+' · '+(k.title||'컨설팅 계약')+' '+(d<0?'만료됨':'만료 예정'),date:k.end,d,pri:d<=7?'high':'mid'})});
+    (c.visits||[]).forEach(v=>{if(v.done)return;const d=dday(v.date);if(d==null)return;
+      if(d<0&&d>=-14)push({id:'vo.'+c.id+'.'+v.id,cid:c.id,type:'재방문',title:cn+' · 재방문 완료 처리 안 됨 ('+(v.purpose||'방문')+')',date:v.date,d,pri:'mid'});
+      else if(d>=0&&d<=Math.max(...R.visit.map(Number)))push({id:'vi.'+c.id+'.'+v.id+'.'+d,cid:c.id,type:'재방문',title:cn+' · '+(v.purpose||'재방문')+(v.time?' '+v.time:''),date:v.date,d,pri:d===0?'high':'mid'})});
+    if(c.status!=='해지'&&c.status!=='잠재'||(c.status==='잠재'&&dv.last)){const s=dv.sinceContact;if(s!=null){const ts=[...R.noContact].map(Number).sort((a,b)=>b-a);const b=ts.find(x=>s>=x);if(b!=null)push({id:'nc.'+c.id+'.'+b+'.'+dv.last,cid:c.id,type:'장기 미접촉',title:cn+' · '+s+'일째 연락 없음',date:dv.last,d:-s,pri:'mid'})}}
+    (c.programs||[]).forEach(p=>{if(!['검토','사업계획서 작성'].includes(p.stage||'검토'))return;const d=dday(p.deadline);if(d==null||d<-3)return;const b=bucketBefore(d,R.programDeadline);if(!b)return;
+      push({id:'pd.'+c.id+'.'+p.id+'.'+b,cid:c.id,type:'지원사업 마감',title:cn+' · '+(p.name||'지원사업')+' 접수 마감',date:p.deadline,d,pri:d<=3?'high':'mid'})});
+    (c.funds||[]).forEach(f=>{if(!['서류준비','신청','현장실사'].includes(f.stage))return;const since=f.stageChangedAt?-dday(f.stageChangedAt):null;if(since!=null&&since>=N(R.fundStall))
+      push({id:'fs.'+c.id+'.'+f.id+'.'+f.stageChangedAt,cid:c.id,type:'정책자금 정체',title:cn+' · '+(f.name||'정책자금')+' "'+f.stage+'" 단계 '+since+'일째',date:f.stageChangedAt,d:-since,pri:'mid'})});
+    (c.certs||[]).forEach(x=>{if(x.status!=='보유')return;const d=dday(x.expires);if(d==null||d<-30)return;const b=bucketBefore(d,R.certExpiry);if(!b)return;
+      push({id:'cx.'+c.id+'.'+x.id+'.'+b,cid:c.id,type:'인증 만료',title:cn+' · '+(x.type||'인증')+' 만료 '+(d<0?'지남':'예정'),date:x.expires,d,pri:d<=30?'high':'mid'})});
+    (c.insurances||[]).forEach(x=>{if(['해지','만기'].includes(x.status))return;const d=dday(x.renewal);if(d==null||d<-7)return;const b=bucketBefore(d,R.insRenewal);if(!b)return;
+      push({id:'ir.'+c.id+'.'+x.id+'.'+b,cid:c.id,type:'보험 갱신',title:cn+' · '+(x.product||'보험')+' ('+(x.insurer||'')+') 갱신·만기',date:x.renewal,d,pri:'mid'})});
+    (c.tasks||[]).forEach(x=>{if(x.status==='완료')return;const d=dday(x.due);if(d==null)return;if(d<0)push({id:'to.'+c.id+'.'+x.id,cid:c.id,type:'업무 지연',title:cn+' · '+(x.title||'업무')+' 마감 지남',date:x.due,d,pri:'high'});
+      else if(d<=1)push({id:'td.'+c.id+'.'+x.id+'.'+d,cid:c.id,type:'업무 마감',title:cn+' · '+(x.title||'업무')+' 마감 임박',date:x.due,d,pri:'mid'})});
+    (c.items||[]).forEach(x=>{if(x.status==='완료'||x.status==='보류')return;const d=dday(x.due);if(d!=null&&d<0)push({id:'io.'+c.id+'.'+x.id,cid:c.id,type:'용역 지연',title:cn+' · '+(x.code||'용역')+' 완료 예정일 지남',date:x.due,d,pri:'mid'})});
+    (c.contracts||[]).forEach(k=>{const left=N(k.feeTotal)-N(k.paid);if(left<=0||!k.payDue)return;const since=-dday(k.payDue);const ts=[...R.unpaid].map(Number).sort((a,b)=>b-a);const b=ts.find(x=>since>=x);if(b==null)return;
+      push({id:'up.'+c.id+'.'+k.id+'.'+b,cid:c.id,type:'미수금',title:cn+' · 미수금 '+won(left)+'원 ('+since+'일 경과)',date:k.payDue,d:-since,pri:'high'})});
+  });
+  const m=new Date().getMonth()+1,y=new Date().getFullYear();
+  if(m===11||m===12){const n=companies.filter(c=>c.status==='계약중'&&!(c.financials||[]).some(f=>(f.period||'').includes(String(y)))).length;
+    if(n)push({id:'season.pre.'+y,cid:null,type:'결산 시즌',title:'가결산 시즌입니다. 계약중 고객 '+n+'곳의 '+y+'년 가결산이 아직 없습니다.',date:y+'-11-01',d:0,pri:'mid'})}
+  if(m===3)push({id:'season.tax.'+y,cid:null,type:'결산 시즌',title:'법인세 신고 기간(3월)입니다. 고객사 세무 일정을 확인하세요.',date:y+'-03-01',d:0,pri:'mid'});
+  const vis=out.filter(a=>includeHidden||(!notif.dismissed[a.id]&&!(notif.snooze[a.id]&&notif.snooze[a.id]>t)));
+  const pr={high:0,mid:1,low:2};
+  return vis.sort((a,b)=>pr[a.pri]-pr[b.pri]||(a.d??0)-(b.d??0));
+}
+
+/* ───────── 일정 (캘린더) ───────── */
+function collectEvents(companies){
+  const ev=[];
+  companies.forEach(c=>{const cn=c.name;
+    (c.visits||[]).forEach(v=>v.date&&ev.push({date:v.date,cls:'visit',label:(v.time?v.time+' ':'')+cn+' 방문',sub:v.purpose,cid:c.id,done:v.done}));
+    (c.contracts||[]).forEach(k=>k.end&&ev.push({date:k.end,cls:'expire',label:cn+' 계약 만료',sub:k.title,cid:c.id}));
+    (c.programs||[]).forEach(p=>p.deadline&&ev.push({date:p.deadline,cls:'deadline',label:cn+' 마감',sub:p.name,cid:c.id}));
+    (c.certs||[]).forEach(x=>x.expires&&ev.push({date:x.expires,cls:'cert',label:cn+' 인증 만료',sub:x.type,cid:c.id}));
+    (c.insurances||[]).forEach(x=>x.renewal&&ev.push({date:x.renewal,cls:'cert',label:cn+' 보험 갱신',sub:x.product,cid:c.id}));
+    (c.tasks||[]).forEach(x=>x.due&&x.status!=='완료'&&ev.push({date:x.due,cls:'task',label:cn+' 업무',sub:x.title,cid:c.id}));
+  });
+  return ev.sort((a,b)=>a.date<b.date?-1:1);
+}
+
+/* ───────── 하위 목록 스키마 ───────── */
+const SCHEMAS={
+  persons:{title:'담당자',fields:[{k:'name',label:'이름',req:1},{k:'position',label:'직책'},{k:'phone',label:'연락처',type:'tel'},{k:'email',label:'이메일',type:'email'}],cols:['name','position','phone','email']},
+  contracts:{title:'컨설팅 계약',fields:[{k:'title',label:'계약명',req:1},{k:'type',label:'계약 유형',type:'select',options:['연간자문','건별','성공보수','혼합']},{k:'contractDate',label:'계약일',type:'date'},{k:'start',label:'시작일',type:'date'},{k:'end',label:'만료일',type:'date'},{k:'feeTotal',label:'컨설팅 비용(총액)',type:'money'},{k:'feeDeposit',label:'착수금',type:'money'},{k:'feeMiddle',label:'중도금',type:'money'},{k:'feeBalance',label:'잔금',type:'money'},{k:'successRate',label:'성공보수율(%)',type:'num'},{k:'vat',label:'부가세',type:'select',options:['포함','별도']},{k:'paid',label:'수금액',type:'money'},{k:'payDue',label:'수금 예정일',type:'date'},{k:'invoiceDate',label:'세금계산서 발행일',type:'date'},{k:'memo',label:'메모',type:'textarea',wide:1}],
+    cols:['title','type',{k:'period',label:'기간',r:x=>(x.start||'')+' ~ '+(x.end||'')},{k:'end',label:'만료',r:x=>{const d=dday(x.end);return d==null?'-':html`<span class=${'pill '+ddTone(d)}>${ddLabel(d)}</span>`}},{k:'feeTotal',label:'비용',num:1},{k:'paid',label:'수금',num:1},{k:'pay',label:'수금상태',r:x=>{const l=N(x.feeTotal)-N(x.paid);return N(x.feeTotal)===0?'-':l<=0?html`<span class="pill ok">완납</span>`:N(x.paid)>0?html`<span class="pill warn">일부</span>`:html`<span class="pill crit">미수</span>`}}]},
+  items:{title:'컨설팅 용역 업무',fields:[{k:'code',label:'용역 업무',type:'select',options:s=>s.itemCodes,req:1},{k:'status',label:'상태',type:'select',options:['대기','진행','완료','보류']},{k:'start',label:'시작일',type:'date'},{k:'due',label:'완료 예정일',type:'date'},{k:'done',label:'완료일',type:'date'},{k:'progress',label:'진행률(%)',type:'num'},{k:'result',label:'결과 메모',type:'textarea',wide:1}],
+    cols:['code',{k:'status',label:'상태',r:x=>html`<span class=${'pill '+({진행:'acc',완료:'ok',보류:''}[x.status]||'')}>${x.status||'대기'}</span>`},'due',{k:'progress',label:'진행률',r:x=>html`<div style=${{display:'flex',gap:6,alignItems:'center'}}><div class="bar"><i style=${{width:Math.min(100,N(x.progress))+'%'}}></i></div><span class="num">${N(x.progress)}%</span></div>`},{k:'result',label:'결과',wrap:1}]},
+  tasks:{title:'업무',fields:[{k:'title',label:'업무명',req:1},{k:'category',label:'구분',type:'select',options:['컨설팅','보험','정책자금','지원사업','인증','행정·기타']},{k:'priority',label:'우선순위',type:'select',options:['상','중','하']},{k:'status',label:'상태',type:'select',options:['대기','진행','검토','완료']},{k:'due',label:'마감일',type:'date'},{k:'assignee',label:'담당',placeholder:'본인 / 협력 세무사 등'},{k:'memo',label:'진행 메모',type:'textarea',wide:1}],
+    cols:['title','category',{k:'priority',label:'우선',r:x=>html`<span class=${'pill '+({상:'crit',중:'warn',하:''}[x.priority]||'')}>${x.priority||'-'}</span>`},'status',{k:'due',label:'마감',r:x=>{const d=dday(x.due);return x.due?html`<span>${x.due} ${x.status!=='완료'&&d!=null&&d<=3?html`<span class=${'pill '+(d<0?'crit':'warn')}>${ddLabel(d)}</span>`:''}</span>`:'-'}},'assignee']},
+  activities:{title:'접촉 기록',fields:[{k:'date',label:'접촉일',type:'date',req:1},{k:'method',label:'방식',type:'select',options:['방문','전화','문자','카톡','이메일','화상']},{k:'counterpart',label:'상대방'},{k:'summary',label:'내용 요약',type:'textarea',wide:1},{k:'nextAction',label:'다음 할 일'},{k:'nextDate',label:'다음 접촉 예정일',type:'date'}],
+    cols:['date','method','counterpart',{k:'summary',label:'내용',wrap:1},'nextAction','nextDate']},
+  visits:{title:'재방문 일정',fields:[{k:'date',label:'날짜',type:'date',req:1},{k:'time',label:'시간',type:'time'},{k:'purpose',label:'목적'},{k:'prepare',label:'준비물'},{k:'done',label:'방문 완료',type:'check'}],
+    cols:[{k:'date',label:'날짜',r:x=>{const d=dday(x.date);return html`<span>${x.date} ${!x.done&&d!=null&&d>=0&&d<=7?html`<span class=${'pill '+(d<=1?'crit':'warn')}>${ddLabel(d)}</span>`:''}</span>`}},'time','purpose','prepare',{k:'done',label:'완료',r:x=>x.done?html`<span class="pill ok">완료</span>`:html`<span class="pill">예정</span>`}]},
+  funds:{title:'정책자금',fields:[{k:'name',label:'자금명',req:1},{k:'agency',label:'기관',type:'select',options:FUND_AGENCIES},{k:'kind',label:'구분',type:'select',options:['운전','시설']},{k:'requestAmt',label:'신청 금액',type:'money'},{k:'approvedAmt',label:'승인 금액',type:'money'},{k:'rate',label:'금리(%)',type:'num'},{k:'terms',label:'상환 조건',placeholder:'예: 2년 거치 3년 분할'},{k:'applyDate',label:'신청일',type:'date'},{k:'stage',label:'진행 단계',type:'select',options:FUND_STAGES},{k:'feeRate',label:'성공보수율(%)',type:'num'},{k:'feePaid',label:'성공보수 수금액',type:'money'},{k:'result',label:'결과'},{k:'checklist',label:'서류 체크리스트',type:'textarea',wide:1,placeholder:'한 줄에 하나씩'},{k:'memo',label:'메모',type:'textarea',wide:1}],
+    cols:['name','agency',{k:'stage',label:'단계',r:x=>html`<span class=${'pill '+({승인:'ok',실행:'ok',사후관리:'ok',부결:'crit'}[x.stage]||'acc')}>${x.stage||'검토'}</span>`},{k:'requestAmt',label:'신청',num:1},{k:'approvedAmt',label:'승인',num:1},{k:'fee',label:'성공보수',r:x=>html`<span class="num">${won(Math.round(N(x.approvedAmt)*N(x.feeRate)/100))}</span>`,num:1},'applyDate']},
+  programs:{title:'정부지원사업',fields:[{k:'name',label:'사업명',req:1},{k:'agency',label:'주관기관'},{k:'noticeDate',label:'공고일',type:'date'},{k:'deadline',label:'접수 마감일',type:'date'},{k:'amount',label:'지원 금액',type:'money'},{k:'selfRatio',label:'자부담 비율(%)',type:'num'},{k:'stage',label:'진행 단계',type:'select',options:PROG_STAGES},{k:'result',label:'결과'},{k:'nextAction',label:'다음 할 일',wide:1}],
+    cols:['name','agency',{k:'deadline',label:'마감',r:x=>{const d=dday(x.deadline);return x.deadline?html`<span>${x.deadline} ${d!=null&&d>=0&&['검토','사업계획서 작성',undefined,''].includes(x.stage)?html`<span class=${'pill '+ddTone(d)}>${ddLabel(d)}</span>`:''}</span>`:'-'}},{k:'stage',label:'단계',r:x=>html`<span class=${'pill '+({선정:'ok',협약:'ok',수행:'ok',정산:'ok',탈락:'crit'}[x.stage]||'acc')}>${x.stage||'검토'}</span>`},{k:'amount',label:'지원금',num:1},'nextAction']},
+  certs:{title:'기업인증',fields:[{k:'type',label:'인증 종류',type:'select',options:CERT_TYPES,req:1},{k:'status',label:'상태',type:'select',options:['미보유','준비중','신청','보유','만료']},{k:'acquired',label:'취득일',type:'date'},{k:'expires',label:'만료일',type:'date'},{k:'certNo',label:'인증번호'},{k:'issuer',label:'발급기관'}],
+    cols:['type',{k:'status',label:'상태',r:x=>html`<span class=${'pill '+certTone(x)}>${x.status||'-'}</span>`},'acquired',{k:'expires',label:'만료일',r:x=>{const d=dday(x.expires);return x.expires?html`<span>${x.expires} ${x.status==='보유'&&d!=null&&d<=90?html`<span class=${'pill '+(d<0?'crit':ddTone(d))}>${ddLabel(d)}</span>`:''}</span>`:'-'}},'certNo','issuer']},
+  insurances:{title:'보험 계약',fields:[{k:'product',label:'상품 구분',type:'select',options:['CEO 정기보험','경영인정기보험','단체보험','화재보험','배상책임보험','기타'],req:1},{k:'insurer',label:'보험사'},{k:'policyNo',label:'증권번호'},{k:'start',label:'계약일',type:'date'},{k:'premium',label:'월 보험료',type:'money'},{k:'payPeriod',label:'납입 기간'},{k:'insured',label:'피보험자'},{k:'beneficiary',label:'수익자'},{k:'renewal',label:'갱신·만기일',type:'date'},{k:'status',label:'상태',type:'select',options:['유지','실효','만기','해지']},{k:'commission',label:'수수료',type:'money'}],
+    cols:['product','insurer','policyNo',{k:'premium',label:'월 보험료',num:1},'renewal','status']},
+};
+function certTone(x){if(x.status==='보유'){const d=dday(x.expires);return d!=null&&d<=30?'crit':'ok'}return {준비중:'warn',신청:'warn',만료:'crit'}[x.status]||''}
+const fieldLabel=(schema,k)=>(schema.fields.find(f=>f.k===k)||{label:k}).label;
+
+/* ───────── 공통 컴포넌트 ───────── */
+function Field({f,value,onChange,settings}){
+  const id='f-'+f.k;let opts=typeof f.options==='function'?f.options(settings):f.options;let input;
+  if(f.type==='select'){if(value&&opts&&!opts.includes(value))opts=[...opts,value];input=html`<select id=${id} value=${value??''} onChange=${e=>onChange(e.target.value)}><option value="">선택</option>${(opts||[]).map(o=>html`<option key=${o} value=${o}>${o}</option>`)}</select>`}
+  else if(f.type==='textarea')input=html`<textarea id=${id} value=${value??''} placeholder=${f.placeholder||''} onChange=${e=>onChange(e.target.value)}></textarea>`;
+  else if(f.type==='check')return html`<label class="fld chk" for=${id}><input id=${id} type="checkbox" checked=${!!value} onChange=${e=>onChange(e.target.checked)}/><span>${f.label}</span></label>`;
+  else if(f.type==='money')input=html`<input id=${id} class="money" inputmode="numeric" value=${value===''||value==null?'':Number(value).toLocaleString('ko-KR')} onChange=${e=>{const raw=e.target.value.replace(/[^0-9-]/g,'');onChange(raw===''||raw==='-'?'':Number(raw))}}/>`;
+  else input=html`<input id=${id} type=${{date:'date',time:'time',num:'number',tel:'tel',email:'email'}[f.type]||'text'} step=${f.type==='num'?'any':undefined} value=${value??''} placeholder=${f.placeholder||''} onChange=${e=>onChange(f.type==='num'?(e.target.value===''?'':Number(e.target.value)):e.target.value)}/>`;
+  return html`<label class=${'fld'+(f.wide?' wide':'')} for=${id}><span>${f.label}${f.req?' *':''}</span>${input}</label>`;
+}
+function Modal({title,onClose,children,wide}){
+  useEffect(()=>{const h=e=>{if(e.key==='Escape')onClose()};window.addEventListener('keydown',h);return()=>window.removeEventListener('keydown',h)},[]);
+  return html`<div class="modal-bg" onMouseDown=${e=>{if(e.target===e.currentTarget)onClose()}}><div class="modal" role="dialog" aria-label=${title} style=${wide?{width:'min(980px,100%)'}:null}><h2>${title}</h2>${children}</div></div>`;
+}
+function FormModal({title,fields,initial,onSave,onClose,settings,onDelete}){
+  const [d,setD]=useState(()=>({...initial}));const [confirm,setConfirm]=useState(false);
+  const submit=e=>{e.preventDefault();const miss=fields.filter(f=>f.req&&(d[f.k]===''||d[f.k]==null));if(miss.length){toast(miss.map(f=>f.label).join(', ')+' 항목을 입력해 주세요.');return}onSave(d)};
+  return html`<${Modal} title=${title} onClose=${onClose}><form onSubmit=${submit}><div class="form">${fields.map(f=>html`<${Field} key=${f.k} f=${f} value=${d[f.k]} settings=${settings} onChange=${v=>setD(p=>({...p,[f.k]:v}))}/>`)}</div>
+    <div class="actions">${onDelete?(confirm?html`<button type="button" class="btn danger" onClick=${onDelete}>정말 삭제</button>`:html`<button type="button" class="btn danger ghost" style=${{marginRight:'auto'}} onClick=${()=>setConfirm(true)}>삭제</button>`):null}<button type="button" class="btn" onClick=${onClose}>취소</button><button class="btn pri" type="submit">저장</button></div></form><//>`;
+}
+function Pill({tone,children}){return html`<span class=${'pill '+(tone||'')}>${children}</span>`}
+
+/* 하위 목록 공통 */
+function SubList({company,k,settings,onBefore,toolbar,render,addLabel,readOnly}){
+  const schema=SCHEMAS[k];const rows=company[k]||[];const [edit,setEdit]=useState(null);
+  const save=async row=>{let r={...row};let patch={};const prev=rows.find(x=>x.id===r.id);if(!r.id)r.id=uid();
+    if(onBefore){const res=onBefore(r,prev,company)||{};r=res.row||r;patch=res.patch||{}}
+    const list=prev?rows.map(x=>x.id===r.id?r:x):[...rows,r];setEdit(null);await API.saveCompany({...company,...patch,[k]:list,...(patch[k]?{[k]:patch[k](list)}:{})});toast(schema.title+' 저장됨')};
+  const del=async id=>{setEdit(null);await API.saveCompany({...company,[k]:rows.filter(x=>x.id!==id)});toast('삭제됨')};
+  const cols=schema.cols.map(c=>typeof c==='string'?{k:c,label:fieldLabel(schema,c)}:c);
+  const moneyKeys=schema.fields.filter(f=>f.type==='money').map(f=>f.k);
+  const table=rows.length?html`<div class="tbl-wrap"><table><thead><tr>${cols.map(c=>html`<th key=${c.k} class=${c.num?'r':''}>${c.label}</th>`)}<th></th></tr></thead><tbody>
+    ${rows.map(r=>html`<tr key=${r.id}>${cols.map(c=>html`<td key=${c.k} class=${(c.num?'r num ':'')+(c.wrap?'wrap':'')}>${c.r?c.r(r):moneyKeys.includes(c.k)?won(r[c.k]):(r[c.k]===''||r[c.k]==null?'-':String(r[c.k]))}</td>`)}<td class="r">${readOnly?null:html`<button class="btn sm ghost" onClick=${()=>setEdit(r)}>수정</button>`}</td></tr>`)}</tbody></table></div>`
+    :html`<div class="empty">아직 등록된 ${schema.title}이(가) 없습니다.</div>`;
+  return html`<div class="panel"><h2><span>${schema.title} <span class="hint">${rows.length}건</span></span><span style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${toolbar}${readOnly?null:html`<button class="btn sm pri" onClick=${()=>setEdit({})}>+ ${addLabel||schema.title+' 추가'}</button>`}</span></h2>
+    ${render?render(rows,setEdit):table}
+    ${edit&&html`<${FormModal} title=${schema.title+(edit.id?' 수정':' 추가')} fields=${schema.fields} initial=${edit} settings=${settings} onClose=${()=>setEdit(null)} onSave=${save} onDelete=${edit.id?()=>del(edit.id):null}/>`}</div>`;
+}
+
+/* ───────── 차트 ───────── */
+function BarChart({data,height=180,fmt=wonShort,series}){
+  const W=640,H=height,pl=58,pb=24,pt=12,pr=8;const ser=series||[{k:'v',color:'var(--accent)'}];
+  const max=Math.max(1,...data.flatMap(d=>ser.map(s=>N(d[s.k]))));const nice=niceMax(max);
+  const bw=(W-pl-pr)/data.length;const ticks=[0,nice/2,nice];const y=v=>pt+(H-pt-pb)*(1-v/nice);
+  return html`<svg class="chart" viewBox=${'0 0 '+W+' '+H} width="100%" role="img" aria-label="막대 차트">
+    ${ticks.map(t=>html`<g key=${t}><line class="grid-l" x1=${pl} x2=${W-pr} y1=${y(t)} y2=${y(t)}/><text x=${pl-6} y=${y(t)+4} text-anchor="end">${fmt(t)}</text></g>`)}
+    ${data.map((d,i)=>{const gw=bw*0.7,sw=gw/ser.length;return html`<g key=${i}>${ser.map((s,j)=>{const v=Math.max(0,N(d[s.k]));return html`<rect key=${j} x=${pl+i*bw+bw*0.15+j*sw} y=${y(v)} width=${Math.max(1,sw-2)} height=${Math.max(0,H-pb-y(v))} rx="2" fill=${s.color}><title>${d.label+': '+fmt(v)}</title></rect>`})}<text x=${pl+i*bw+bw/2} y=${H-6} text-anchor="middle">${d.label}</text></g>`})}
+  </svg>`;
+}
+function niceMax(m){const p=Math.pow(10,Math.floor(Math.log10(m)));const f=m/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+
+/* ───────── 홈 ───────── */
+function Home({st,go,alerts}){
+  const cs=st.companies;const t=today();
+  const allC=cs.flatMap(c=>(c.contracts||[]).map(k=>({...k,c})));
+  const active=allC.filter(k=>k.end&&k.end>=t);
+  const ym=t.slice(0,7);
+  const monthDue=allC.filter(k=>(k.payDue||'').startsWith(ym)).reduce((s,k)=>s+Math.max(0,N(k.feeTotal)-N(k.paid)),0);
+  const unpaid=cs.reduce((s,c)=>s+derive(c).unpaid,0);
+  const exp30=active.filter(k=>dday(k.end)<=30).length;
+  const visits7=cs.flatMap(c=>(c.visits||[]).filter(v=>!v.done&&v.date&&dday(v.date)>=0&&dday(v.date)<=7)).length;
+  const fundsIng=cs.flatMap(c=>(c.funds||[]).filter(f=>!['부결','실행','사후관리'].includes(f.stage)));
+  const statusCnt=STATUS.map(s=>({s,n:cs.filter(c=>(c.status||'잠재')===s).length}));
+  const months=[];for(let i=11;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const key=ymd(d).slice(0,7);months.push({label:(d.getMonth()+1)+'월',key,v:allC.filter(k=>(k.contractDate||k.start||'').startsWith(key)).reduce((s,k)=>s+N(k.feeTotal),0)})}
+  const week=collectEvents(cs).filter(e=>{const d=dday(e.date);return d>=0&&d<=7&&!e.done});
+  const noContact=cs.map(c=>({c,dv:derive(c)})).filter(x=>x.c.status!=='해지'&&x.dv.sinceContact!=null&&x.dv.sinceContact>=N(st.settings.rules.noContact[0])).sort((a,b)=>b.dv.sinceContact-a.dv.sinceContact).slice(0,6);
+  const fundPipe=FUND_STAGES.map(s=>({s,n:cs.flatMap(c=>c.funds||[]).filter(f=>(f.stage||'검토')===s).length}));
+  const progPipe=['검토','사업계획서 작성','접수','서류평가','발표평가','선정','협약','수행'].map(s=>({s,n:cs.flatMap(c=>c.programs||[]).filter(p=>(p.stage||'검토')===s).length}));
+  const colors={'잠재':'var(--idle)','상담중':'var(--accent)','계약중':'var(--ok)','만료':'var(--warn)','보류':'var(--muted)','해지':'var(--line)'};
+  const total=Math.max(1,cs.length);
+  return html`<div class="wrap">
+    <div class="kpis">
+      <div class="kpi"><span class="l">관리 고객사</span><span class="v">${cs.length}</span><span class="s">계약중 ${statusCnt[2].n} · 상담중 ${statusCnt[1].n} · 잠재 ${statusCnt[0].n}</span></div>
+      <div class="kpi"><span class="l">진행 중 컨설팅 계약</span><span class="v">${active.length}</span><span class="s num">계약금액 ${wonShort(active.reduce((s,k)=>s+N(k.feeTotal),0))}원</span></div>
+      <div class="kpi"><span class="l">이번 달 수금 예정</span><span class="v num">${wonShort(monthDue)}</span><span class="s num">전체 미수금 ${wonShort(unpaid)}원</span></div>
+      <div class=${'kpi'+(exp30?' alert':'')}><span class="l">30일 안에 만료</span><span class="v">${exp30}</span><span class="s">재계약 제안 필요</span></div>
+      <div class="kpi"><span class="l">7일 안에 재방문</span><span class="v">${visits7}</span><span class="s">캘린더에서 확인</span></div>
+      <div class="kpi"><span class="l">진행 중 정책자금</span><span class="v">${fundsIng.length}</span><span class="s num">신청액 ${wonShort(fundsIng.reduce((s,f)=>s+N(f.requestAmt),0))}원</span></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><h2><span>오늘 챙길 일 <span class="hint">${alerts.length}건</span></span><button class="btn sm" onClick=${()=>go('alerts')}>알림 전체</button></h2>
+        ${alerts.length?html`<div class="list">${alerts.slice(0,8).map(a=>html`<div class="li" key=${a.id}><div class=${'sev '+a.pri}></div><div class="t"><b>${a.title}</b><div>${a.type} · ${a.date||''} ${a.d!=null&&a.cid?'('+ddLabel(a.d)+')':''}</div></div>${a.cid&&html`<button class="btn sm ghost" onClick=${()=>go('c-'+a.cid)}>열기</button>`}</div>`)}</div>`:html`<div class="empty">지금 처리할 알림이 없습니다.</div>`}
+      </div>
+      <div class="panel"><h2><span>이번 주 일정</span><button class="btn sm" onClick=${()=>go('calendar')}>캘린더</button></h2>
+        ${week.length?html`<div class="list">${week.slice(0,8).map((e,i)=>html`<div class="li" key=${i}><span class=${'pill t-'+e.cls}>${ddLabel(dday(e.date))}</span><div class="t"><b>${e.label}</b><div>${e.date} · ${e.sub||''}</div></div><button class="btn sm ghost" onClick=${()=>go('c-'+e.cid)}>열기</button></div>`)}</div>`:html`<div class="empty">7일 안에 잡힌 일정이 없습니다.</div>`}
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><h2>월별 신규 계약금액 <span class="hint">최근 12개월 · 계약일 기준</span></h2><${BarChart} data=${months}/></div>
+      <div class="panel"><h2>고객 상태 분포</h2>
+        <div class="stack">${statusCnt.filter(x=>x.n).map(x=>html`<i key=${x.s} title=${x.s+' '+x.n} style=${{width:(x.n/total*100)+'%',background:colors[x.s]}}></i>`)}</div>
+        <div class="legend">${statusCnt.map(x=>html`<span key=${x.s}><i style=${{background:colors[x.s]}}></i>${x.s} ${x.n}</span>`)}</div>
+        <h3>장기 미접촉 업체 (${st.settings.rules.noContact[0]}일 이상)</h3>
+        ${noContact.length?html`<div class="list">${noContact.map(x=>html`<div class="li" key=${x.c.id}><div class="t"><button class="link" onClick=${()=>go('c-'+x.c.id)}>${x.c.name}</button><div>${x.c.ceo||''} · 최근 접촉 ${x.dv.last}</div></div><${Pill} tone="warn">${x.dv.sinceContact}일<//></div>`)}</div>`:html`<div class="hint">해당 업체가 없습니다.</div>`}
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><h2>정책자금 진행 단계</h2><div class="pipe">${fundPipe.map(p=>html`<div key=${p.s}><b>${p.n}</b><span>${p.s}</span></div>`)}</div></div>
+      <div class="panel"><h2>정부지원사업 진행 단계</h2><div class="pipe">${progPipe.map(p=>html`<div key=${p.s}><b>${p.n}</b><span>${p.s}</span></div>`)}</div></div>
+    </div>
+  </div>`;
+}
+
+/* ───────── 고객사 목록 ───────── */
+function Companies({st,go,query,setQuery}){
+  const [status,setStatus]=useState('');const [quick,setQuick]=useState('');const [sort,setSort]=useState('end');const [adding,setAdding]=useState(false);
+  const rows=useMemo(()=>{
+    let r=st.companies.map(c=>({c,dv:derive(c)}));
+    const q=(query||'').trim().toLowerCase();
+    if(q)r=r.filter(({c})=>[c.name,c.ceo,c.bizNo,c.mobile,c.tel,c.industry].some(v=>(v||'').toLowerCase().includes(q)));
+    if(status)r=r.filter(({c})=>(c.status||'잠재')===status);
+    if(quick==='exp')r=r.filter(({dv})=>dv.endD!=null&&dv.endD>=0&&dv.endD<=30);
+    if(quick==='nc')r=r.filter(({dv})=>dv.sinceContact!=null&&dv.sinceContact>=N(st.settings.rules.noContact[0]));
+    if(quick==='fund')r=r.filter(({c})=>(c.funds||[]).some(f=>!['부결','사후관리'].includes(f.stage)));
+    if(quick==='cert')r=r.filter(({c})=>(c.certs||[]).some(x=>x.status==='보유'));
+    if(quick==='unpaid')r=r.filter(({dv})=>dv.unpaid>0);
+    const cmp={end:(a,b)=>(a.dv.end||'9999')<(b.dv.end||'9999')?-1:1,contact:(a,b)=>(a.dv.last||'')>(b.dv.last||'')?1:-1,fee:(a,b)=>b.dv.fee-a.dv.fee,name:(a,b)=>(a.c.name||'').localeCompare(b.c.name||'','ko')}[sort];
+    return r.sort(cmp);
+  },[st.companies,query,status,quick,sort]);
+  const quicks=[['exp','만료 30일 이내'],['nc','장기 미접촉'],['fund','정책자금 진행'],['cert','인증 보유'],['unpaid','미수금 있음']];
+  return html`<div class="wrap">
+    <div class="panel">
+      <h2><span>고객사 <span class="hint">${rows.length} / ${st.companies.length}곳</span></span><span style=${{display:'flex',gap:8,flexWrap:'wrap'}}><button class="btn sm" onClick=${()=>exportCsv(st.companies)}>CSV 내려받기</button>${st.readOnly?null:html`<button class="btn sm pri" onClick=${()=>setAdding(true)}>+ 고객사 등록</button>`}</span></h2>
+      <div class="filters" style=${{marginBottom:12}}>
+        <input id="list-q" placeholder="상호·대표자·사업자번호·전화" value=${query} onInput=${e=>setQuery(e.target.value)} style=${{flex:'1 1 200px'}}/>
+        <select id="list-status" value=${status} onChange=${e=>setStatus(e.target.value)}><option value="">전체 상태</option>${STATUS.map(s=>html`<option key=${s}>${s}</option>`)}</select>
+        <select id="list-sort" value=${sort} onChange=${e=>setSort(e.target.value)}><option value="end">만료일 빠른 순</option><option value="contact">오래 연락 안 한 순</option><option value="fee">계약금액 큰 순</option><option value="name">상호 순</option></select>
+      </div>
+      <div class="filters" style=${{marginBottom:12}}>${quicks.map(([k,l])=>html`<button key=${k} class=${'chip'+(quick===k?' on':'')} onClick=${()=>setQuick(quick===k?'':k)}>${l}</button>`)}</div>
+      ${rows.length?html`<div class="tbl-wrap"><table><thead><tr><th>상호</th><th>대표자</th><th>휴대폰</th><th>지역</th><th>상태</th><th>진행 단계</th><th>최근 접촉</th><th>다음 방문</th><th>계약 만료</th><th class="r">계약금액</th><th class="r">미수금</th></tr></thead><tbody>
+        ${rows.map(({c,dv})=>{const d=dv.endD;const rc=c.status==='해지'?'row-idle':d!=null&&d>=0&&d<=7?'row-crit':d!=null&&d>=0&&d<=30?'row-warn':'';
+          return html`<tr key=${c.id} class=${rc}><td><button class="link" onClick=${()=>go('c-'+c.id)}>${c.name||'(상호 없음)'}</button></td><td>${c.ceo||'-'}</td><td class="num">${c.mobile||'-'}</td><td>${dv.region||'-'}</td><td><${Pill} tone=${STATUS_TONE[c.status]}>${c.status||'잠재'}<//></td><td>${c.stage||'-'}</td>
+          <td>${dv.last||'-'} ${dv.sinceContact!=null&&dv.sinceContact>=N(st.settings.rules.noContact[0])?html`<${Pill} tone="warn">${dv.sinceContact}일<//>`:''}</td><td>${dv.nextVisit||'-'}</td><td>${dv.end?html`${dv.end} <${Pill} tone=${ddTone(d)}>${d<0?'만료':ddLabel(d)}<//>`:'-'}</td><td class="r num">${won(dv.fee)}</td><td class="r num">${dv.unpaid?won(dv.unpaid):'-'}</td></tr>`})}
+      </tbody></table></div>`:html`<div class="empty">${st.companies.length?'조건에 맞는 고객사가 없습니다.':'첫 고객사를 등록해 보세요. 기존 엑셀 명단은 [환경 설정 › CSV 가져오기]로 한 번에 옮길 수 있습니다.'}</div>`}
+    </div>
+    ${adding&&html`<${FormModal} title="고객사 등록" settings=${st.settings} fields=${BASIC_FIELDS.filter(f=>['name','ceo','bizNo','mobile','tel','addr','industry','status','source'].includes(f.k))} initial=${{status:'상담중',stage:'최초상담'}} onClose=${()=>setAdding(false)} onSave=${async d=>{const id=uid();setAdding(false);await API.saveCompany({...d,id,createdAt:new Date().toISOString()});toast('고객사를 등록했습니다');go('c-'+id)}}/>`}
+  </div>`;
+}
+
+const BASIC_FIELDS=[{k:'name',label:'상호(법인명)',req:1},{k:'ceo',label:'대표자',req:1},{k:'bizNo',label:'사업자등록번호',placeholder:'000-00-00000'},{k:'corpNo',label:'법인등록번호'},{k:'founded',label:'설립일',type:'date'},{k:'industry',label:'업종'},{k:'bizType',label:'업태'},{k:'bizItem',label:'종목'},
+  {k:'zip',label:'우편번호'},{k:'addr',label:'주소'},{k:'addr2',label:'상세주소'},{k:'tel',label:'대표 연락처(유선)',type:'tel'},{k:'mobile',label:'휴대폰',type:'tel'},{k:'fax',label:'팩스번호',type:'tel'},{k:'email',label:'이메일',type:'email'},{k:'homepage',label:'홈페이지',placeholder:'https://'},
+  {k:'employees',label:'상시근로자 수',type:'num'},{k:'revenue',label:'최근 매출액',type:'money'},{k:'size',label:'기업 규모',type:'select',options:SIZES},{k:'status',label:'고객 상태',type:'select',options:STATUS},{k:'stage',label:'전체 진행 단계',type:'select',options:STAGES},{k:'source',label:'유입 경로',type:'select',options:SOURCES},{k:'referrer',label:'소개자'},{k:'memo',label:'메모',type:'textarea',wide:1}];
+
+/* ───────── 고객사 상세 ───────── */
+const TABS=[['basic','기본정보'],['contracts','계약·용역'],['tasks','업무 진행'],['contact','접촉·방문'],['fin','가결산·재무'],['funds','정책자금'],['programs','지원사업'],['certs','기업인증'],['ins','보험'],['files','첨부파일'],['report','PDF 보고서']];
+function CompanyDetail({st,company,go}){
+  const [tab,setTab]=useState(()=>{try{return sessionStorage.getItem('tab-'+company.id)||'basic'}catch(e){return 'basic'}});
+  useEffect(()=>{try{sessionStorage.setItem('tab-'+company.id,tab)}catch(e){}},[tab]);
+  const dv=derive(company);const s=st.settings;const ro=st.readOnly;
+  const certs=(company.certs||[]).filter(x=>x.status&&x.status!=='미보유');
+  const hasBizDoc=(company.files||[]).some(f=>f.docType==='사업자등록증');
+  return html`<div class="wrap">
+    <div class="panel"><div class="head-card"><div style=${{minWidth:0}}>
+      <button class="btn sm ghost" style=${{padding:'0 0 6px'}} onClick=${()=>go('companies')}>← 고객사 목록</button>
+      <h1>${company.name}</h1>
+      <div class="meta"><span>대표 ${company.ceo||'-'}</span><span class="num">${company.mobile||company.tel||''}</span><span>${company.industry||''}</span><span>최근 접촉 ${dv.last||'-'}</span><span>다음 방문 ${dv.nextVisit||'-'}</span></div>
+      <div class="badges"><${Pill} tone=${STATUS_TONE[company.status]}>${company.status||'잠재'}<//>${company.stage&&html`<${Pill} tone="acc">${company.stage}<//>`}
+        ${dv.end&&html`<${Pill} tone=${ddTone(dv.endD)}>계약 만료 ${dv.endD<0?'지남':ddLabel(dv.endD)}<//>`}
+        ${certs.map(x=>html`<${Pill} key=${x.id} tone=${certTone(x)}>${x.type} · ${x.status}<//>`)}
+        ${!hasBizDoc&&html`<${Pill} tone="crit">사업자등록증 미첨부<//>`}</div></div>
+      <div style=${{textAlign:'right'}}><div class="hint">총 계약금액</div><div class="num" style=${{fontSize:20,fontWeight:700}}>${won(dv.fee)}원</div>${dv.unpaid>0&&html`<div class="hint" style=${{color:'var(--crit)'}}>미수 ${won(dv.unpaid)}원</div>`}</div>
+    </div></div>
+    <div class="tabs" role="tablist">${TABS.map(([k,l])=>html`<button key=${k} role="tab" class=${tab===k?'on':''} onClick=${()=>setTab(k)}>${l}</button>`)}</div>
+    ${tab==='basic'&&html`<${BasicTab} company=${company} settings=${s} ro=${ro} go=${go}/>`}
+    ${tab==='contracts'&&html`<${SubList} company=${company} k="contracts" settings=${s} readOnly=${ro}/><${SubList} company=${company} k="items" settings=${s} readOnly=${ro} addLabel="용역 업무 추가"/>`}
+    ${tab==='tasks'&&html`<${TasksTab} company=${company} settings=${s} ro=${ro}/>`}
+    ${tab==='contact'&&html`<${SubList} company=${company} k="activities" settings=${s} readOnly=${ro} addLabel="접촉 기록 추가" onBefore=${activityHook}/><${SubList} company=${company} k="visits" settings=${s} readOnly=${ro} addLabel="방문 일정 추가"/>`}
+    ${tab==='fin'&&html`<${FinTab} company=${company} settings=${s} ro=${ro}/>`}
+    ${tab==='funds'&&html`<${SubList} company=${company} k="funds" settings=${s} readOnly=${ro} onBefore=${(r,prev)=>{if(!prev||prev.stage!==r.stage)r.stageChangedAt=today();return {row:r}}}/>`}
+    ${tab==='programs'&&html`<${SubList} company=${company} k="programs" settings=${s} readOnly=${ro}/>`}
+    ${tab==='certs'&&html`<${SubList} company=${company} k="certs" settings=${s} readOnly=${ro}/>`}
+    ${tab==='ins'&&html`<${SubList} company=${company} k="insurances" settings=${s} readOnly=${ro}/>`}
+    ${tab==='files'&&html`<${FilesTab} company=${company} ro=${ro}/>`}
+    ${tab==='report'&&html`<${ReportTab} company=${company} settings=${s}/>`}
+  </div>`;
+}
+function activityHook(r,prev,company){
+  if(!r.nextDate)return {row:r};
+  const visits=[...(company.visits||[])];const i=visits.findIndex(v=>v.fromActivity===r.id);
+  if(i>=0)visits[i]={...visits[i],date:r.nextDate,purpose:r.nextAction||visits[i].purpose};
+  else visits.push({id:uid(),date:r.nextDate,purpose:r.nextAction||'재접촉 (접촉 기록에서 자동 생성)',fromActivity:r.id,done:false});
+  return {row:r,patch:{visits}};
+}
+function BasicTab({company,settings,ro,go}){
+  const [d,setD]=useState(()=>({...company}));const [confirm,setConfirm]=useState(false);
+  useEffect(()=>{setD(p=>({...company,...diffOnly(p,company)}))},[company.updatedAt]);
+  const dirty=BASIC_FIELDS.some(f=>(d[f.k]??'')!==(company[f.k]??''));
+  const save=async()=>{const miss=BASIC_FIELDS.filter(f=>f.req&&!d[f.k]);if(miss.length){toast(miss.map(f=>f.label).join(', ')+' 항목을 입력해 주세요.');return}
+    const dup=d.bizNo&&API._all&&API._all().some(c=>c.id!==company.id&&c.bizNo&&c.bizNo.replace(/\D/g,'')===d.bizNo.replace(/\D/g,''));if(dup)toast('같은 사업자등록번호의 고객사가 이미 있습니다. 확인해 주세요.');
+    if(d.bizNo&&d.bizNo.replace(/\D/g,'').length!==10)toast('사업자등록번호는 숫자 10자리입니다.');
+    const o={...company};BASIC_FIELDS.forEach(f=>o[f.k]=d[f.k]??'');await API.saveCompany(o);toast('기본정보 저장됨')};
+  const hp=safeUrl(d.homepage);
+  return html`<div class="grid">
+    <div class="panel"><h2><span>기본정보</span><span style=${{display:'flex',gap:8}}>${dirty&&html`<span class="pill warn">저장 안 된 변경</span>`}${ro?null:html`<button class="btn sm pri" disabled=${!dirty} onClick=${save}>저장</button>`}</span></h2>
+      <div class="form">${BASIC_FIELDS.map(f=>html`<${Field} key=${f.k} f=${f} value=${d[f.k]} settings=${settings} onChange=${v=>setD(p=>({...p,[f.k]:v}))}/>`)}</div>
+      <div class="hint" style=${{marginTop:10,display:'flex',gap:14,flexWrap:'wrap'}}>
+        ${d.addr&&html`<a href=${'https://map.kakao.com/?q='+encodeURIComponent(d.addr)} target="_blank" rel="noopener">카카오맵에서 주소 보기</a>`}
+        ${hp&&html`<a href=${hp} target="_blank" rel="noopener">홈페이지 열기</a>`}
+        ${d.founded&&html`<span>업력 ${Math.max(0,Math.floor((new Date()-parseD(d.founded))/31557600000))}년</span>`}
+      </div>
+    </div>
+    <${SubList} company=${company} k="persons" settings=${settings} readOnly=${ro} addLabel="담당자 추가"/>
+    ${ro?null:html`<div class="panel"><h2>고객사 삭제</h2><p class="hint">삭제하면 이 고객사의 계약·이력·재무 자료가 모두 사라집니다. 거래가 끝난 업체는 상태를 "해지"로 바꾸는 것을 권장합니다.</p>
+      ${confirm?html`<div class="actions" style=${{justifyContent:'flex-start'}}><button class="btn" onClick=${()=>setConfirm(false)}>취소</button><button class="btn danger" onClick=${async()=>{await API.deleteCompany(company.id);toast('삭제했습니다');go('companies')}}>${company.name} 영구 삭제</button></div>`:html`<button class="btn danger" onClick=${()=>setConfirm(true)}>고객사 삭제</button>`}</div>`}
+  </div>`;
+}
+function diffOnly(p,c){return {}}
+
+function TasksTab({company,settings,ro}){
+  const [view,setView]=useState('kanban');
+  const toolbar=html`<span class="seg"><button class=${view==='kanban'?'on':''} onClick=${()=>setView('kanban')}>칸반</button><button class=${view==='list'?'on':''} onClick=${()=>setView('list')}>목록</button></span>`;
+  const kanban=(rows,setEdit)=>html`<div class="kanban">${['대기','진행','검토','완료'].map(s=>{const items=rows.filter(r=>(r.status||'대기')===s).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);return html`<div class="col" key=${s}><h4><span>${s}</span><span>${items.length}</span></h4>
+    ${items.map(r=>{const d=dday(r.due);return html`<div class="card" key=${r.id} onClick=${()=>!ro&&setEdit(r)}><b>${r.title}</b><small>${r.category||''}${r.assignee?' · '+r.assignee:''}</small><div style=${{display:'flex',gap:4,marginTop:4,flexWrap:'wrap'}}>${r.priority&&html`<${Pill} tone=${{상:'crit',중:'warn'}[r.priority]}>${r.priority}<//>`}${r.due&&html`<${Pill} tone=${s!=='완료'&&d!=null&&d<0?'crit':s!=='완료'&&d<=3?'warn':''}>${r.due}<//>`}</div></div>`})}</div>`})}</div>`;
+  return html`<div class="grid">
+    <div class="panel"><h2>전체 진행 단계</h2><div class="pipe">${STAGES.map(s=>html`<div key=${s} style=${company.stage===s?{background:'var(--accent)',color:'var(--accent-fg)'}:null}><span style=${company.stage===s?{color:'inherit'}:null}>${s}</span></div>`)}</div>
+      ${ro?null:html`<div class="filters" style=${{marginTop:10}}><span class="hint">단계 변경:</span>${STAGES.map(s=>html`<button key=${s} class=${'chip'+(company.stage===s?' on':'')} onClick=${()=>API.saveCompany({...company,stage:s})}>${s}</button>`)}</div>`}</div>
+    <${SubList} company=${company} k="tasks" settings=${settings} readOnly=${ro} toolbar=${toolbar} render=${view==='kanban'?kanban:null}/>
+  </div>`;
+}
+
+/* 가결산·재무 */
+function FinTab({company,settings,ro}){
+  const fins=company.financials||[];const [sel,setSel]=useState(fins.length?fins[fins.length-1].id:null);
+  const cur=fins.find(f=>f.id===sel)||fins[fins.length-1];
+  const [draft,setDraft]=useState(null);const [adj,setAdj]=useState(null);const [newP,setNewP]=useState('');
+  useEffect(()=>{setDraft(cur?clone({bs:cur.bs||{},is:cur.is||{},opinion:cur.opinion||{}}):null)},[cur&&cur.id,company.updatedAt]);
+  const saveFin=async(f)=>{await API.saveCompany({...company,financials:fins.map(x=>x.id===f.id?f:x)})};
+  const addPeriod=async()=>{const p=newP.trim()||(new Date().getFullYear()+' 가결산');const f={id:uid(),period:p,bs:cur?clone(cur.bs||{}):{},is:cur?{prevRevenue:(cur.is||{}).revenue||''}:{},adjustments:[],opinion:{},createdAt:today()};
+    await API.saveCompany({...company,financials:[...fins,f]});setSel(f.id);setNewP('');toast(p+' 추가됨')};
+  if(!cur)return html`<div class="panel"><h2>가결산·재무비율</h2><p class="hint">연도별 가결산 자료를 입력하면 재무비율을 자동으로 계산하고, 조정 항목을 넣어 조정 후 비율을 바로 확인할 수 있습니다.</p>
+    ${ro?null:html`<div class="filters"><input id="fin-new" placeholder=${new Date().getFullYear()+' 가결산'} value=${newP} onInput=${e=>setNewP(e.target.value)}/><button class="btn pri" onClick=${addPeriod}>가결산 시작</button></div>`}</div>`;
+  if(!draft)return null;
+  const adjs=cur.adjustments||[];
+  const before=calcRatios(finVals(draft.bs,draft.is,[]));const after=calcRatios(finVals(draft.bs,draft.is,adjs));
+  const vB=finVals(draft.bs,draft.is,[]);const balance=vB.assets-(vB.liab+vB.eq);
+  const dirty=JSON.stringify({bs:cur.bs||{},is:cur.is||{},opinion:cur.opinion||{}})!==JSON.stringify(draft);
+  const setV=(grp,k,v)=>setDraft(p=>({...p,[grp]:{...p[grp],[k]:v}}));
+  const T=settings.targets;
+  const adjFields=[{k:'item',label:'조정 항목',req:1,placeholder:'예: 가지급금 상환'},{k:'acct1',label:'계정 1',type:'select',options:ALL_ACCTS.map(a=>a[1].replace('└ ',''))},{k:'delta1',label:'증감액 1 (감소는 -)',type:'money'},{k:'acct2',label:'계정 2',type:'select',options:ALL_ACCTS.map(a=>a[1].replace('└ ',''))},{k:'delta2',label:'증감액 2',type:'money'},{k:'include',label:'시뮬레이션에 반영',type:'check'},{k:'executed',label:'실행 완료',type:'check'},{k:'memo',label:'세무사 협의 메모',type:'textarea',wide:1}];
+  const toKey=l=>(ALL_ACCTS.find(a=>a[1].replace('└ ','')===l)||[''])[0];
+  const toLabel=k=>k?acctLabel(k):'';
+  const saveAdj=async a=>{const row={...a,acct1:toKey(a.acct1),acct2:toKey(a.acct2),id:a.id||uid()};const list=adjs.some(x=>x.id===row.id)?adjs.map(x=>x.id===row.id?row:x):[...adjs,row];setAdj(null);await saveFin({...cur,...draft,adjustments:list});toast('조정 항목 저장됨')};
+  const delAdj=async id=>{setAdj(null);await saveFin({...cur,...draft,adjustments:adjs.filter(x=>x.id!==id)})};
+  const chartData=RATIOS.filter(r=>['debt','current','eqRatio','loanDep','adv'].includes(r.k)).map(r=>({label:r.label.replace('비율','').replace('의존도',''),b:before[r.k]==null?0:before[r.k],a:after[r.k]==null?0:after[r.k]}));
+  const moneyIn=(grp,k,label)=>html`<label class="fld" key=${k} for=${'fin-'+k}><span>${label}</span><input id=${'fin-'+k} class="money" inputmode="numeric" disabled=${ro} value=${draft[grp][k]===''||draft[grp][k]==null?'':Number(draft[grp][k]).toLocaleString('ko-KR')} onChange=${e=>{const raw=e.target.value.replace(/[^0-9-]/g,'');setV(grp,k,raw===''||raw==='-'?'':Number(raw))}}/></label>`;
+  return html`<div class="grid">
+    <div class="panel"><div class="filters"><span class="hint">기간</span>${fins.map(f=>html`<button key=${f.id} class=${'chip'+(f.id===cur.id?' on':'')} onClick=${()=>setSel(f.id)}>${f.period}</button>`)}
+      ${ro?null:html`<input id="fin-new" placeholder="새 기간 (예: 2027 가결산)" value=${newP} onInput=${e=>setNewP(e.target.value)} style=${{width:180}}/><button class="btn sm" onClick=${addPeriod}>+ 기간 추가</button>`}
+      <span style=${{marginLeft:'auto',display:'flex',gap:8}}>${dirty&&html`<span class="pill warn">저장 안 된 변경</span>`}${ro?null:html`<button class="btn sm pri" disabled=${!dirty} onClick=${async()=>{await saveFin({...cur,...draft});toast('가결산 저장됨')}}>저장</button>`}</span></div></div>
+    <div class="fin-grid">
+      <div class="panel"><h2>재무상태표 <span class="hint">단위: 원</span></h2><div class="form" style=${{gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))'}}>${BS_FIELDS.map(([k,l])=>moneyIn('bs',k,l))}</div>
+        <p class="hint" style=${{marginTop:10}}>자산총계 ${won(vB.assets)} · 부채총계 ${won(vB.liab)} · 자본총계 ${won(vB.eq)}${balance!==0&&(vB.assets||vB.liab||vB.eq)?html` · <span style=${{color:'var(--warn)'}}>자산과 부채+자본 차이 ${won(balance)}</span>`:''}</p>
+        <p class="hint">가지급금·가수금·차입금은 각 합계 안에 포함된 금액을 따로 적는 칸입니다.</p></div>
+      <div class="panel"><h2>손익계산서 <span class="hint">단위: 원</span></h2><div class="form" style=${{gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))'}}>${IS_FIELDS.map(([k,l])=>moneyIn('is',k,l))}</div>
+        <p class="hint" style=${{marginTop:10}}>매출총이익 ${won(vB.revenue-vB.cogs)} · 영업이익 ${won(vB.op)}</p></div>
+    </div>
+    <div class="panel"><h2><span>재무비율 조정 항목 <span class="hint">체크된 항목만 "조정 후"에 반영</span></span>${ro?null:html`<button class="btn sm pri" onClick=${()=>setAdj({include:true})}>+ 조정 항목</button>`}</h2>
+      ${adjs.length?html`<div class="tbl-wrap"><table><thead><tr><th>반영</th><th>조정 항목</th><th>계정 1</th><th class="r">증감 1</th><th>계정 2</th><th class="r">증감 2</th><th>실행</th><th>메모</th><th></th></tr></thead><tbody>${adjs.map(a=>html`<tr key=${a.id}>
+        <td><input type="checkbox" aria-label="반영" checked=${!!a.include} disabled=${ro} onChange=${e=>saveFin({...cur,...draft,adjustments:adjs.map(x=>x.id===a.id?{...x,include:e.target.checked}:x)})}/></td><td>${a.item}</td><td>${toLabel(a.acct1)}</td><td class="r num">${won(a.delta1)}</td><td>${toLabel(a.acct2)}</td><td class="r num">${a.acct2?won(a.delta2):''}</td><td>${a.executed?html`<${Pill} tone="ok">완료<//>`:html`<${Pill}>예정<//>`}</td><td class="wrap">${a.memo||''}</td><td>${ro?null:html`<button class="btn sm ghost" onClick=${()=>setAdj({...a,acct1:toLabel(a.acct1),acct2:toLabel(a.acct2)})}>수정</button>`}</td></tr>`)}</tbody></table></div>`:html`<div class="empty">예: 가지급금 상환(가지급금 −1억), 가수금 자본전입(가수금 −5천만, 유동부채 −5천만, 자본금 +5천만)</div>`}
+    </div>
+    <div class="fin-grid">
+      <div class="panel"><h2>재무비율 (조정 전 / 조정 후)</h2><div class="tbl-wrap"><table><thead><tr><th>구분</th><th>비율</th><th class="r">조정 전</th><th class="r">조정 후</th><th class="r">목표</th><th>평가</th></tr></thead><tbody>
+        ${RATIOS.map(r=>{const ok=ratioOk(r,after[r.k],T[r.k]);const okB=ratioOk(r,before[r.k],T[r.k]);return html`<tr key=${r.k}><td class="hint">${r.grp}</td><td>${r.label}</td><td class="r num" style=${okB===false?{color:'var(--crit)'}:null}>${r.k==='debt'&&vB.eq<=0&&(vB.assets||vB.liab)?'자본잠식':fmtRatio(r,before[r.k])}</td><td class="r num" style=${ok===false?{color:'var(--crit)',fontWeight:600}:{fontWeight:600}}>${fmtRatio(r,after[r.k])}</td><td class="r num hint">${r.op==='<='?'≤':'≥'} ${T[r.k]}${r.unit}</td><td>${ok==null?'-':ok?html`<${Pill} tone="ok">양호<//>`:html`<${Pill} tone="crit">미달<//>`}</td></tr>`})}
+      </tbody></table></div><p class="hint" style=${{marginTop:8}}>목표값은 [환경 설정]에서 업종에 맞게 바꿀 수 있습니다.</p></div>
+      <div class="panel"><h2>안정성 지표 비교</h2><${BarChart} data=${chartData} height=${200} fmt=${v=>Math.round(v)+'%'} series=${[{k:'b',color:'var(--idle)'},{k:'a',color:'var(--accent)'}]}/><div class="legend"><span><i style=${{background:'var(--idle)'}}></i>조정 전</span><span><i style=${{background:'var(--accent)'}}></i>조정 후</span></div></div>
+    </div>
+    <div class="panel"><h2>가결산 기반 컨설팅 의견 <span class="hint">PDF 보고서에 그대로 들어갑니다</span></h2><div class="form">
+      ${[['summary','진단 요약'],['problems','문제점'],['proposals','개선 제안'],['effect','예상 효과']].map(([k,l])=>html`<${Field} key=${k} f=${{k:'op-'+k,label:l,type:'textarea',wide:1}} value=${draft.opinion[k]} onChange=${v=>setV('opinion',k,v)}/>`)}</div>
+      ${ro?null:html`<div class="actions"><button class="btn pri" disabled=${!dirty} onClick=${async()=>{await saveFin({...cur,...draft});toast('저장됨')}}>저장</button></div>`}</div>
+    ${adj&&html`<${FormModal} title=${adj.id?'조정 항목 수정':'조정 항목 추가'} fields=${adjFields} initial=${adj} settings=${settings} onClose=${()=>setAdj(null)} onSave=${saveAdj} onDelete=${adj.id?()=>delAdj(adj.id):null}/>`}
+  </div>`;
+}
+
+/* 첨부파일 */
+function FilesTab({company,ro}){
+  const files=company.files||[];const [docType,setDocType]=useState('사업자등록증');const [busy,setBusy]=useState(false);const [assets,setAssets]=useState(undefined);
+  useEffect(()=>{(async()=>{const a=(window.claude&&window.claude.use)?await window.claude.use('assets').catch(()=>null):null;setAssets(a)})()},[]);
+  const missing=['사업자등록증','재무제표','법인등기부등본'].filter(t=>!files.some(f=>f.docType===t));
+  const upload=async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;if(!assets){toast('이 화면에서는 파일을 올릴 수 없습니다.');return}
+    setBusy(true);try{const r=await assets.upload(file);await API.saveCompany({...company,files:[...files,{id:uid(),assetId:r.id,name:file.name,docType,size:r.sizeBytes,type:r.contentType,uploadedAt:today()}]});toast(file.name+' 올림')}catch(err){toast('올리지 못했습니다: '+(err.code||err.message))}setBusy(false)};
+  const remove=async f=>{try{if(assets&&f.assetId)await assets.delete(f.assetId)}catch(e){}await API.saveCompany({...company,files:files.filter(x=>x.id!==f.id)});toast('삭제됨')};
+  return html`<div class="panel"><h2><span>첨부파일 <span class="hint">${files.length}건</span></span></h2>
+    ${missing.length?html`<div class="banner" style=${{marginBottom:12}}>필수 서류 누락: ${missing.join(', ')}</div>`:null}
+    ${ro?null:html`<div class="filters" style=${{marginBottom:12}}><select id="doc-type" value=${docType} onChange=${e=>setDocType(e.target.value)}>${DOC_TYPES.map(t=>html`<option key=${t}>${t}</option>`)}</select>
+      <label class="btn sm pri" style=${{opacity:assets?1:.5}}>${busy?'올리는 중…':'파일 선택'}<input type="file" hidden accept="image/*,application/pdf" disabled=${!assets||busy} onChange=${upload}/></label>
+      ${assets===null&&html`<span class="hint">파일 첨부는 claude.ai에서 편집 권한으로 열었을 때만 쓸 수 있습니다.</span>`}<span class="hint">이미지·PDF, 20MB 이하</span></div>`}
+    ${files.length?html`<div class="tbl-wrap"><table><thead><tr><th>종류</th><th>파일명</th><th>올린 날짜</th><th></th></tr></thead><tbody>${files.map(f=>html`<tr key=${f.id}><td><${Pill} tone="acc">${f.docType}<//></td><td><a href=${'/_blob/'+f.assetId} target="_blank" rel="noopener">${f.name}</a></td><td>${f.uploadedAt}</td><td class="r">${ro?null:html`<${DelBtn} onDel=${()=>remove(f)}/>`}</td></tr>`)}</tbody></table></div>`:html`<div class="empty">사업자등록증, 재무제표, 정관, 계약서 등을 올려 두면 고객사별로 바로 찾을 수 있습니다.</div>`}
+  </div>`;
+}
+function DelBtn({onDel,label}){const [c,setC]=useState(false);return c?html`<span style=${{display:'inline-flex',gap:4}}><button class="btn sm" onClick=${()=>setC(false)}>취소</button><button class="btn sm danger" onClick=${onDel}>삭제 확인</button></span>`:html`<button class="btn sm ghost danger" onClick=${()=>setC(true)}>${label||'삭제'}</button>`}
+
+/* ───────── 보고서 ───────── */
+const SECTIONS=[['overview','기업 개요'],['certs','기업인증 현황'],['contracts','컨설팅 계약 현황'],['items','컨설팅 업무 진행 현황'],['fin','가결산 요약 및 재무비율'],['adj','재무비율 조정 내용'],['funds','정책자금 진행 현황'],['programs','정부지원사업 진행 현황'],['ins','보험 계약 현황'],['activities','최근 접촉 이력'],['opinion','종합 의견 및 향후 일정']];
+const RP={h:'font-size:15px;font-weight:700;margin:22px 0 8px;padding-bottom:5px;border-bottom:2px solid #1f4f8f;color:#14243b',tbl:'width:100%;border-collapse:collapse;font-size:11.5px',th:'background:#eef2f7;text-align:left;padding:5px 7px;border:1px solid #d5dde8;font-weight:600',td:'padding:5px 7px;border:1px solid #d5dde8;vertical-align:top',p:'font-size:12px;line-height:1.7;margin:4px 0;white-space:pre-wrap'};
+function rTable(head,rows,numCols){numCols=numCols||[];if(!rows.length)return '<p class="blk" style="'+RP.p+';color:#777">해당 자료가 없습니다.</p>';
+  return '<table style="'+RP.tbl+'"><tr>'+head.map((h,i)=>'<th style="'+RP.th+(numCols.includes(i)?';text-align:right':'')+'">'+esc(h)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td style="'+RP.td+(numCols.includes(i)?';text-align:right':'')+'">'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>'}
+function rH(t){return '<div class="blk" style="'+RP.h+'">'+esc(t)+'</div>'}
+function rP(label,t){return t?'<p class="blk" style="'+RP.p+'"><b>'+esc(label)+'</b><br>'+esc(t)+'</p>':''}
+function reportShell(title,sub,settings,body){const pf=settings.profile;const logo=safeUrl(pf.logoUrl);
+  return '<div style="font-family:\'IBM Plex Sans KR\',\'Malgun Gothic\',sans-serif;color:#17212f;background:#fff;padding:48px 52px;width:794px;box-sizing:border-box">'+
+  '<div class="blk" style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #14243b;padding-bottom:18px;margin-bottom:8px"><div><div style="font-size:11px;letter-spacing:.12em;color:#1f4f8f;font-weight:600">CONSULTING REPORT</div><div style="font-size:24px;font-weight:700;margin-top:6px">'+esc(title)+'</div><div style="font-size:13px;color:#5c6b7e;margin-top:4px">'+esc(sub)+'</div></div>'+
+  '<div style="text-align:right;font-size:11px;color:#5c6b7e;line-height:1.6">'+(logo?'<img src="'+esc(logo)+'" style="max-height:40px;max-width:140px;margin-bottom:4px"><br>':'')+'<b style="color:#17212f;font-size:12.5px">'+esc(pf.company||'')+'</b><br>'+esc(pf.name||'')+(pf.tel?' · '+esc(pf.tel):'')+'<br>'+esc(pf.email||'')+'<br>작성일 '+today()+'</div></div>'+body+
+  '<p class="blk" style="font-size:10px;color:#8a96a6;margin-top:28px;border-top:1px solid #d5dde8;padding-top:10px">본 보고서는 가결산 및 제공받은 자료를 바탕으로 작성되었으며, 최종 세무·법률 판단은 담당 세무사·전문가와 확인이 필요합니다.</p></div>'}
+function buildCompanyReport(c,settings,secs,kind){
+  const dv=derive(c);let b='';const fin=(c.financials||[])[(c.financials||[]).length-1];const has=k=>secs.includes(k);
+  if(has('overview')){b+=rH('기업 개요')+rTable(['항목','내용','항목','내용'],[['상호',c.name,'대표자',c.ceo],['사업자등록번호',c.bizNo,'법인등록번호',c.corpNo],['설립일',c.founded,'업종',c.industry],['주소',[c.addr,c.addr2].filter(Boolean).join(' '),'연락처',[c.tel,c.mobile].filter(Boolean).join(' / ')],['팩스',c.fax,'이메일',c.email],['상시근로자',c.employees?c.employees+'명':'','최근 매출액',c.revenue?won(c.revenue)+'원':''],['고객 상태',c.status,'진행 단계',c.stage]])}
+  if(has('certs'))b+=rH('기업인증 현황')+rTable(['인증','상태','취득일','만료일','인증번호'],(c.certs||[]).map(x=>[x.type,x.status,x.acquired,x.expires,x.certNo]));
+  if(has('contracts'))b+=rH('컨설팅 계약 현황')+rTable(['계약명','유형','기간','비용(원)','수금(원)'],(c.contracts||[]).map(k=>[k.title,k.type,(k.start||'')+' ~ '+(k.end||''),won(k.feeTotal),won(k.paid)]),[3,4]);
+  if(has('items'))b+=rH('컨설팅 업무 진행 현황')+rTable(['용역 업무','상태','완료 예정','진행률','결과'],(c.items||[]).map(x=>[x.code,x.status||'대기',x.due,N(x.progress)+'%',x.result]));
+  if(has('items')&&kind!=='fin')b+=rTable(['업무','구분','상태','마감'],(c.tasks||[]).filter(t=>t.status!=='완료').map(t=>[t.title,t.category,t.status,t.due])).replace('<table','<table class="blk" style="margin-top:8px;'+RP.tbl+'"').replace('style="'+RP.tbl+'"','');
+  if(has('fin')&&fin){const vb=finVals(fin.bs,fin.is,[]),va=finVals(fin.bs,fin.is,fin.adjustments);const rb=calcRatios(vb),ra=calcRatios(va);
+    b+=rH('가결산 요약 ('+fin.period+')')+rTable(['구분','금액(원)','구분','금액(원)'],[['자산총계',won(vb.assets),'매출액',won(vb.revenue)],['부채총계',won(vb.liab),'영업이익',won(vb.op)],['자본총계',won(vb.eq),'당기순이익',won(vb.netIncome)],['가지급금',won(vb.advances),'차입금',won(vb.loans)]],[1,3]);
+    b+='<div class="blk" style="height:10px"></div>'+rTable(['구분','재무비율','조정 전','조정 후','목표','평가'],RATIOS.map(r=>{const ok=ratioOk(r,ra[r.k],settings.targets[r.k]);return [r.grp,r.label,fmtRatio(r,rb[r.k]),fmtRatio(r,ra[r.k]),(r.op==='<='?'≤ ':'≥ ')+settings.targets[r.k]+r.unit,ok==null?'-':ok?'양호':'미달']}),[2,3,4])}
+  if(has('fin')&&!fin)b+=rH('가결산 요약')+rTable([],[]);
+  if(has('adj')&&fin)b+=rH('재무비율 조정 내용')+rTable(['조정 항목','계정·증감','반영','실행','메모'],(fin.adjustments||[]).map(a=>[a.item,[a.acct1?acctLabel(a.acct1)+' '+won(a.delta1):'',a.acct2?acctLabel(a.acct2)+' '+won(a.delta2):''].filter(Boolean).join(' / '),a.include?'반영':'-',a.executed?'완료':'예정',a.memo]));
+  if(has('funds'))b+=rH('정책자금 진행 현황')+rTable(['자금명','기관','단계','신청(원)','승인(원)','신청일'],(c.funds||[]).map(f=>[f.name,f.agency,f.stage,won(f.requestAmt),won(f.approvedAmt),f.applyDate]),[3,4]);
+  if(has('programs'))b+=rH('정부지원사업 진행 현황')+rTable(['사업명','주관기관','마감','단계','지원금(원)','다음 할 일'],(c.programs||[]).map(p=>[p.name,p.agency,p.deadline,p.stage,won(p.amount),p.nextAction]),[4]);
+  if(has('ins'))b+=rH('보험 계약 현황')+rTable(['상품','보험사','월 보험료(원)','갱신·만기','상태'],(c.insurances||[]).map(x=>[x.product,x.insurer,won(x.premium),x.renewal,x.status]),[2]);
+  if(has('activities'))b+=rH('최근 접촉 이력')+rTable(['날짜','방식','내용','다음 할 일'],[...(c.activities||[])].sort((a,b)=>a.date<b.date?1:-1).slice(0,8).map(a=>[a.date,a.method,a.summary,a.nextAction]));
+  if(has('opinion')){const o=(fin&&fin.opinion)||{};const next=(c.visits||[]).filter(v=>!v.done&&v.date>=today()).sort((a,b)=>a.date<b.date?-1:1);
+    b+=rH('종합 의견 및 향후 일정')+rP('진단 요약',o.summary)+rP('문제점',o.problems)+rP('개선 제안',o.proposals)+rP('예상 효과',o.effect)+(!o.summary&&!o.problems&&!o.proposals&&!o.effect?'<p class="blk" style="'+RP.p+';color:#777">가결산·재무 탭의 컨설팅 의견란을 채우면 이곳에 표시됩니다.</p>':'')+
+      rTable(['예정일','내용'],next.map(v=>[v.date+(v.time?' '+v.time:''),v.purpose]))}
+  const title=kind==='fin'?'가결산·재무진단 보고서':'종합 컨설팅 보고서';
+  return {title,html:reportShell(title,c.name+' 귀중',settings,b),filename:(c.name||'고객사').replace(/[\\/:*?"<>|]/g,'')+'_'+title.replace(/[·\s]/g,'')+'_'+today().replace(/-/g,'')};
+}
+function buildMonthlyReport(companies,settings,alerts){
+  const t=today();const ym=t.slice(0,7);const allC=companies.flatMap(c=>(c.contracts||[]).map(k=>({...k,cn:c.name})));
+  let b=rH('요약')+rTable(['항목','값'],[['관리 고객사',companies.length+'곳'],['계약중',companies.filter(c=>c.status==='계약중').length+'곳'],['이번 달 신규 계약',allC.filter(k=>(k.contractDate||k.start||'').startsWith(ym)).length+'건 / '+won(allC.filter(k=>(k.contractDate||k.start||'').startsWith(ym)).reduce((s,k)=>s+N(k.feeTotal),0))+'원'],['전체 미수금',won(companies.reduce((s,c)=>s+derive(c).unpaid,0))+'원'],['처리할 알림',alerts.length+'건']]);
+  b+=rH('고객사별 현황')+rTable(['상호','상태','최근 접촉','다음 방문','계약 만료','계약금액(원)'],companies.map(c=>{const d=derive(c);return [c.name,c.status,d.last,d.nextVisit,d.end,won(d.fee)]}),[5]);
+  b+=rH('30일 안에 만료되는 계약')+rTable(['상호','계약명','만료일','D-day'],allC.filter(k=>{const d=dday(k.end);return d!=null&&d>=0&&d<=30}).map(k=>[k.cn,k.title,k.end,ddLabel(dday(k.end))]));
+  b+=rH('진행 중 정책자금')+rTable(['상호','자금명','단계','신청(원)'],companies.flatMap(c=>(c.funds||[]).filter(f=>!['부결','사후관리'].includes(f.stage)).map(f=>[c.name,f.name,f.stage,won(f.requestAmt)])),[3]);
+  b+=rH('처리할 알림')+rTable(['구분','내용','기준일'],alerts.slice(0,30).map(a=>[a.type,a.title,a.date]));
+  return {title:'월간 업무 현황 보고서',html:reportShell('월간 업무 현황 보고서',ym.replace('-','년 ')+'월 · 내부용',settings,b),filename:'월간업무현황_'+ym.replace('-','')};
+}
+async function saveFile(filename,data){
+  const dl=(window.claude&&window.claude.use)?await window.claude.use('downloads').catch(()=>null):null;
+  if(!dl){toast('이 화면에서는 파일 저장을 쓸 수 없습니다.');return false}
+  try{await dl.save({filename,data});toast(filename+' 저장됨');return true}catch(e){if(e.code!=='declined')toast('저장하지 못했습니다: '+(e.code||e.message));return false}
+}
+async function makePdf(rep){
+  if(!window.html2canvas||!window.jspdf){toast('PDF 도구를 불러오지 못했습니다. HTML로 저장해 주세요.');return}
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1';box.innerHTML=rep.html;document.body.appendChild(box);
+  try{
+    try{await document.fonts.ready}catch(e){}
+    await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+    const scale=2;const top0=box.getBoundingClientRect().top;
+    const cuts=[...box.querySelectorAll('.blk,tr')].map(el=>(el.getBoundingClientRect().bottom-top0)*scale).sort((a,b)=>a-b);
+    const canvas=await html2canvas(box,{scale,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    const pdf=new window.jspdf.jsPDF('p','mm','a4');const pageH=Math.floor(canvas.width*297/210);
+    let y=0,page=0;const pages=[];
+    while(y<canvas.height-4){let end=Math.min(canvas.height,y+pageH);if(end<canvas.height){const c=cuts.filter(v=>v>y+pageH*0.35&&v<=end);if(c.length)end=Math.ceil(c[c.length-1])}pages.push([y,end]);y=end}
+    pages.forEach(([a,e],i)=>{const pc=document.createElement('canvas');pc.width=canvas.width;pc.height=pageH;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,pc.height);g.drawImage(canvas,0,a,canvas.width,e-a,0,i===0?0:60,canvas.width,e-a);
+      if(i>0)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);pdf.setFontSize(8);pdf.setTextColor(140);pdf.text((i+1)+' / '+pages.length,105,290,{align:'center'})});
+    await saveFile(rep.filename+'.pdf',pdf.output('blob'));
+  }catch(e){toast('PDF를 만들지 못했습니다. HTML로 저장해 주세요.')}finally{box.remove()}
+}
+function saveHtml(rep){const doc='<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>'+esc(rep.title)+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><style>body{margin:0;background:#e9edf2}@media print{body{background:#fff}}</style></head><body><div style="margin:20px auto;width:794px;box-shadow:0 2px 12px rgba(0,0,0,.12)">'+rep.html+'</div></body></html>';return saveFile(rep.filename+'.html',doc)}
+function ReportTab({company,settings}){
+  const [kind,setKind]=useState('full');const [secs,setSecs]=useState(SECTIONS.map(s=>s[0]));const [busy,setBusy]=useState(false);
+  useEffect(()=>{setSecs(kind==='fin'?['overview','fin','adj','opinion']:SECTIONS.map(s=>s[0]))},[kind]);
+  const rep=useMemo(()=>buildCompanyReport(company,settings,secs,kind),[company,settings,secs,kind]);
+  const frameRef=useRef();
+  useEffect(()=>{if(frameRef.current)frameRef.current.innerHTML=rep.html},[rep]);
+  return html`<div class="grid">
+    <div class="panel"><h2>보고서 설정</h2>
+      <div class="filters" style=${{marginBottom:12}}><span class="seg"><button class=${kind==='full'?'on':''} onClick=${()=>setKind('full')}>종합 컨설팅 보고서</button><button class=${kind==='fin'?'on':''} onClick=${()=>setKind('fin')}>가결산·재무진단 보고서</button></span></div>
+      <div class="filters">${SECTIONS.map(([k,l])=>html`<label key=${k} class=${'chip'+(secs.includes(k)?' on':'')}><input type="checkbox" hidden checked=${secs.includes(k)} onChange=${()=>setSecs(p=>p.includes(k)?p.filter(x=>x!==k):SECTIONS.map(s=>s[0]).filter(x=>p.includes(x)||x===k))}/>${l}</label>`)}</div>
+      <div class="actions"><span class="hint" style=${{marginRight:'auto'}}>파일명: ${rep.filename}.pdf ${!settings.profile.company?' · 표지의 내 회사 정보는 [환경 설정]에서 입력하세요':''}</span>
+        <button class="btn" onClick=${()=>saveHtml(rep)}>HTML로 저장 (인쇄용)</button><button class="btn pri" disabled=${busy} onClick=${async()=>{setBusy(true);await makePdf(rep);setBusy(false)}}>${busy?'PDF 만드는 중…':'PDF 저장'}</button></div></div>
+    <div class="panel"><h2>미리보기</h2><div style=${{overflowX:'auto',background:'#e9edf2',padding:12,borderRadius:8}}><div ref=${frameRef} style=${{width:794,margin:'0 auto',boxShadow:'0 2px 10px rgba(0,0,0,.12)'}}></div></div></div>
+  </div>`;
+}
+
+/* ───────── 캘린더 ───────── */
+function CalendarView({st,go}){
+  const [base,setBase]=useState(()=>{const d=new Date();d.setDate(1);return d});const [sel,setSel]=useState(today());
+  const ev=useMemo(()=>collectEvents(st.companies),[st.companies]);
+  const first=new Date(base);first.setDate(1-first.getDay());const days=[];for(let i=0;i<42;i++){const d=new Date(first);d.setDate(first.getDate()+i);days.push(ymd(d))}
+  const by={};ev.forEach(e=>{(by[e.date]=by[e.date]||[]).push(e)});
+  const mv=n=>setBase(p=>{const d=new Date(p);d.setMonth(d.getMonth()+n);return d});
+  const mk=ymd(base).slice(0,7);const monthEv=ev.filter(e=>e.date.startsWith(mk));const selEv=by[sel]||[];
+  const exportIcs=()=>{const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};saveFile('고객일정_'+mk.replace('-','')+'.csv','\uFEFF날짜,구분,내용,상세\n'+monthEv.map(e=>[e.date,{visit:'방문',expire:'계약 만료',deadline:'마감',cert:'인증·보험',task:'업무'}[e.cls],e.label,e.sub].map(q).join(',')).join('\n'))};
+  return html`<div class="wrap"><div class="panel">
+    <h2><span style=${{display:'flex',gap:8,alignItems:'center'}}><button class="btn sm" aria-label="이전 달" onClick=${()=>mv(-1)}>‹</button><span>${base.getFullYear()}년 ${base.getMonth()+1}월</span><button class="btn sm" aria-label="다음 달" onClick=${()=>mv(1)}>›</button><button class="btn sm ghost" onClick=${()=>{const d=new Date();d.setDate(1);setBase(d);setSel(today())}}>오늘</button></span>
+      <span class="legend" style=${{marginTop:0}}><span><i class="d-visit"></i>방문</span><span><i class="d-expire"></i>계약 만료</span><span><i class="d-deadline"></i>지원사업 마감</span><span><i class="d-cert"></i>인증·보험</span><span><i class="d-task"></i>업무 마감</span></span></h2>
+    <div class="cal">${['일','월','화','수','목','금','토'].map(d=>html`<div class="dow" key=${d}>${d}</div>`)}
+      ${days.map(d=>{const list=by[d]||[];return html`<div key=${d} class=${'day'+(d.slice(0,7)!==mk?' out':'')+(d===today()?' today':'')+(d===sel?' sel':'')} onClick=${()=>setSel(d)}><span class="dn">${Number(d.slice(8))}</span>
+        ${list.slice(0,3).map((e,i)=>html`<span key=${i} class=${'ev t-'+e.cls} title=${e.label+' '+(e.sub||'')}>${e.label}</span>`)}${list.length>3&&html`<span class="ev hint">+${list.length-3}</span>`}
+        <span class="dots">${list.slice(0,5).map((e,i)=>html`<i key=${i} class=${'d-'+e.cls}></i>`)}</span></div>`})}</div>
+  </div>
+  <div class="grid g2">
+    <div class="panel"><h2>${sel} 일정</h2>${selEv.length?html`<div class="list">${selEv.map((e,i)=>html`<div class="li" key=${i}><span class=${'pill t-'+e.cls}>${{visit:'방문',expire:'만료',deadline:'마감',cert:'만료·갱신',task:'업무'}[e.cls]}</span><div class="t"><b>${e.label}</b><div>${e.sub||''}${e.done?' · 완료':''}</div></div><button class="btn sm ghost" onClick=${()=>go('c-'+e.cid)}>열기</button></div>`)}</div>`:html`<div class="empty">이 날짜에 일정이 없습니다.</div>`}</div>
+    <div class="panel"><h2><span>이번 달 전체 <span class="hint">${monthEv.length}건</span></span><button class="btn sm" onClick=${exportIcs}>이번 달 일정 CSV</button></h2>${monthEv.length?html`<div class="list">${monthEv.map((e,i)=>html`<div class="li" key=${i}><span class="num hint" style=${{minWidth:44}}>${e.date.slice(5)}</span><div class="t"><b>${e.label}</b><div>${e.sub||''}</div></div></div>`)}</div>`:html`<div class="empty">이번 달 일정이 없습니다.</div>`}</div>
+  </div></div>`;
+}
+
+/* ───────── 알림 센터 ───────── */
+function Alerts({st,go,alerts}){
+  const [showHidden,setShowHidden]=useState(false);
+  const all=useMemo(()=>computeAlerts(st.companies,st.settings,st.notif,true),[st.companies,st.settings,st.notif]);
+  const hidden=all.filter(a=>!alerts.some(x=>x.id===a.id));
+  const act=async(a,kind,days)=>{const n=clone(st.notif);if(kind==='dismiss')n.dismissed[a.id]=true;if(kind==='snooze')n.snooze[a.id]=addDays(today(),days);if(kind==='restore'){delete n.dismissed[a.id];delete n.snooze[a.id]}await API.saveNotif(n);toast(kind==='dismiss'?'확인 처리됨':kind==='snooze'?days+'일 뒤 다시 알림':'되돌림')};
+  const doneVisit=async a=>{const c=st.companies.find(x=>x.id===a.cid);const vid=a.id.split('.')[2];await API.saveCompany({...c,visits:(c.visits||[]).map(v=>v.id===vid?{...v,done:true}:v)});toast('방문 완료 처리됨')};
+  const groups=[['high','긴급'],['mid','확인 필요']];
+  const Row=(a,hiddenRow)=>html`<div class="li" key=${a.id}><div class=${'sev '+a.pri}></div><div class="t"><b>${a.title}</b><div>${a.type} · 기준일 ${a.date||'-'} ${a.cid&&a.d!=null?'· '+ddLabel(a.d):''}</div></div>
+    <span style=${{display:'flex',gap:4,flexWrap:'wrap',justifyContent:'flex-end'}}>${hiddenRow?html`<button class="btn sm" onClick=${()=>act(a,'restore')}>되돌리기</button>`:html`
+      ${a.id.startsWith('v')&&!st.readOnly?html`<button class="btn sm" onClick=${()=>doneVisit(a)}>방문 완료</button>`:null}
+      ${st.readOnly?null:html`<button class="btn sm" onClick=${()=>act(a,'dismiss')}>확인</button><button class="btn sm ghost" onClick=${()=>act(a,'snooze',3)}>3일 뒤</button><button class="btn sm ghost" onClick=${()=>act(a,'snooze',7)}>7일 뒤</button>`}`}
+      ${a.cid&&html`<button class="btn sm ghost" onClick=${()=>go('c-'+a.cid)}>고객사 →</button>`}</span></div>`;
+  return html`<div class="wrap">
+    ${groups.map(([p,l])=>{const list=alerts.filter(a=>a.pri===p);return html`<div class="panel" key=${p}><h2>${l} <span class="hint">${list.length}건</span></h2>${list.length?html`<div class="list">${list.map(a=>Row(a,false))}</div>`:html`<div class="empty">없음</div>`}</div>`})}
+    <div class="panel"><h2><span>확인했거나 미룬 알림 <span class="hint">${hidden.length}건</span></span><button class="btn sm" onClick=${()=>setShowHidden(!showHidden)}>${showHidden?'접기':'보기'}</button></h2>${showHidden&&(hidden.length?html`<div class="list">${hidden.map(a=>Row(a,true))}</div>`:html`<div class="empty">없음</div>`)}</div>
+    <p class="hint">알림은 저장된 일정·만료일·접촉일을 기준으로 이 화면을 열 때마다 다시 계산됩니다. 기준(D-day)은 [환경 설정]에서 바꿀 수 있습니다.</p>
+  </div>`;
+}
+
+/* ───────── 환경 설정 ───────── */
+const RULE_LABELS=[['contractEnd','컨설팅 계약 만료 (만료 며칠 전)'],['visit','재방문 (며칠 전)'],['noContact','장기 미접촉 (경과 일수)'],['programDeadline','지원사업 접수 마감 (며칠 전)'],['fundStall','정책자금 같은 단계 정체 (일)'],['certExpiry','기업인증 만료 (며칠 전)'],['insRenewal','보험 갱신·만기 (며칠 전)'],['unpaid','미수금 (수금 예정일 경과 일수)']];
+function Setup({st,alerts}){
+  const [s,setS]=useState(()=>clone(st.settings));const [importMsg,setImportMsg]=useState('');const [logoBusy,setLogoBusy]=useState(false);
+  useEffect(()=>setS(clone(st.settings)),[JSON.stringify(st.settings)]);
+  const dirty=JSON.stringify(s)!==JSON.stringify(st.settings);
+  const save=async()=>{await API.saveSettings(s);toast('설정 저장됨')};
+  const pf=(k,v)=>setS(p=>({...p,profile:{...p.profile,[k]:v}}));
+  const ruleStr=v=>Array.isArray(v)?v.join(', '):String(v);
+  const setRule=(k,str)=>setS(p=>({...p,rules:{...p.rules,[k]:k==='fundStall'?N(str):String(str).split(/[,\s]+/).filter(Boolean).map(Number).filter(x=>isFinite(x))}}));
+  const importJson=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const data=JSON.parse(await f.text());const list=data.companies||[];setImportMsg(list.length+'곳 가져오는 중…');for(const c of list){if(c.id)await API.saveCompany(c)}if(data.settings)await API.saveSettings(mergeSettings(data.settings));setImportMsg(list.length+'곳을 가져왔습니다.')}catch(err){setImportMsg('파일을 읽지 못했습니다. 이 화면에서 내려받은 백업 파일인지 확인해 주세요.')}};
+  const importCsv=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=parseCsv(await f.text());const head=rows.shift().map(h=>h.trim().replace(/^﻿/,''));const map={'상호':'name','대표자':'ceo','사업자등록번호':'bizNo','설립일':'founded','업종':'industry','주소':'addr','연락처':'tel','휴대폰':'mobile','팩스':'fax','이메일':'email','상시근로자수':'employees','최근매출액':'revenue','고객상태':'status','메모':'memo'};
+    let n=0;for(const r of rows){if(!r.some(x=>x&&x.trim()))continue;const c={id:uid(),createdAt:new Date().toISOString()};head.forEach((h,i)=>{const k=map[h];const v=(r[i]||'').trim();if(k)c[k]=['employees','revenue'].includes(k)?(v?N(v.replace(/,/g,'')):''):v;
+      if(h==='최근접촉일'&&v)c.activities=[{id:uid(),date:v,method:'기타',summary:'기존 명단에서 가져옴'}];if(h==='다음방문일'&&v)c.visits=[{id:uid(),date:v,purpose:'재방문',done:false}]});if(!c.name)continue;if(!STATUS.includes(c.status))c.status='상담중';await API.saveCompany(c);n++}
+    setImportMsg(n+'곳을 등록했습니다.')}catch(err){setImportMsg('CSV를 읽지 못했습니다. 첫 줄에 항목명이 있는지 확인해 주세요.')}};
+  const uploadLogo=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const a=(window.claude&&window.claude.use)?await window.claude.use('assets').catch(()=>null):null;if(!a){toast('이 화면에서는 로고를 올릴 수 없습니다.');return}setLogoBusy(true);try{const r=await a.upload(f);pf('logoUrl','/_blob/'+r.id)}catch(err){toast('올리지 못했습니다')}setLogoBusy(false)};
+  const template='﻿상호,대표자,사업자등록번호,설립일,업종,주소,연락처,휴대폰,팩스,이메일,상시근로자수,최근매출액,고객상태,최근접촉일,다음방문일,메모\n(주)샘플테크,홍길동,123-45-67890,2015-03-02,제조업,서울시 강남구 테헤란로 1,02-000-0000,010-0000-0000,02-000-0001,sample@example.com,25,3500000000,계약중,2026-11-10,2026-12-01,가지급금 정리 진행 중\n';
+  return html`<div class="wrap">
+    <div class="panel"><h2><span>내 회사 정보 <span class="hint">PDF 보고서 표지에 들어갑니다</span></span></h2><div class="form">
+      ${[['company','상호'],['name','컨설턴트 이름'],['tel','연락처'],['email','이메일'],['address','주소']].map(([k,l])=>html`<${Field} key=${k} f=${{k:'pf-'+k,label:l}} value=${s.profile[k]} onChange=${v=>pf(k,v)}/>`)}
+      <div class="fld"><span>로고</span><div style=${{display:'flex',gap:8,alignItems:'center'}}>${safeUrl(s.profile.logoUrl)&&html`<img src=${safeUrl(s.profile.logoUrl)} alt="로고" style=${{maxHeight:32}}/>`}<label class="btn sm">${logoBusy?'올리는 중…':'로고 올리기'}<input type="file" hidden accept="image/png,image/jpeg,image/svg+xml" onChange=${uploadLogo}/></label>${s.profile.logoUrl&&html`<button class="btn sm ghost" onClick=${()=>pf('logoUrl','')}>지우기</button>`}</div></div>
+    </div></div>
+    <div class="grid g2">
+      <div class="panel"><h2>알림 기준 <span class="hint">쉼표로 여러 개</span></h2><div class="form" style=${{gridTemplateColumns:'1fr'}}>
+        ${RULE_LABELS.map(([k,l])=>html`<${Field} key=${k+ruleStr(st.settings.rules[k])} f=${{k:'rule-'+k,label:l}} value=${ruleStr(s.rules[k])} onChange=${v=>setS(p=>({...p,rules:{...p.rules,[k]:v}}))}/>`)}</div>
+        <p class="hint" style=${{marginTop:8}}>예: 계약 만료 "60, 30, 7, 0"은 만료 60일·30일·7일 전과 당일에 알립니다.</p></div>
+      <div class="panel"><h2>재무비율 목표값</h2><div class="form" style=${{gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))'}}>
+        ${RATIOS.map(r=>html`<${Field} key=${r.k} f=${{k:'tg-'+r.k,label:r.label+' ('+(r.op==='<='?'이하':'이상')+', '+r.unit+')',type:'num'}} value=${s.targets[r.k]} onChange=${v=>setS(p=>({...p,targets:{...p.targets,[r.k]:v}}))}/>`)}</div></div>
+    </div>
+    <div class="panel"><h2>컨설팅 용역 업무 목록 <span class="hint">한 줄에 하나</span></h2><textarea id="item-codes" style=${{width:'100%',minHeight:160,padding:10,border:'1px solid var(--line)',borderRadius:6,background:'var(--surface)'}} value=${s.itemCodes.join('\n')} onChange=${e=>setS(p=>({...p,itemCodes:e.target.value.split('\n')}))}></textarea></div>
+    <div class="actions" style=${{position:'sticky',bottom:'env(safe-area-inset-bottom,0px)',background:'var(--bg)',padding:'10px 0'}}>${dirty&&html`<span class="pill warn" style=${{alignSelf:'center'}}>저장 안 된 변경</span>`}<button class="btn" disabled=${!dirty} onClick=${()=>setS(clone(st.settings))}>되돌리기</button><button class="btn pri" disabled=${!dirty||st.readOnly} onClick=${()=>{const n={...s,rules:{...s.rules},itemCodes:s.itemCodes.map(x=>x.trim()).filter(Boolean)};RULE_LABELS.forEach(([k])=>{const v=n.rules[k];n.rules[k]=k==='fundStall'?N(v):(Array.isArray(v)?v:String(v).split(/[,\s]+/).filter(Boolean).map(Number).filter(x=>isFinite(x)));if(k!=='fundStall'&&!n.rules[k].length)n.rules[k]=DEFAULT_SETTINGS.rules[k]});setS(n);API.saveSettings(n).then(()=>toast('설정 저장됨'))}}>설정 저장</button></div>
+    <div class="grid g2">
+      <div class="panel"><h2>데이터 옮기기</h2>
+        <p class="hint">기존 엑셀 명단은 CSV(UTF-8)로 저장해서 가져오세요. 첫 줄 항목명은 양식과 같아야 합니다.</p>
+        <div class="filters" style=${{marginTop:8}}><button class="btn sm" onClick=${()=>saveFile('고객사_가져오기_양식.csv',template)}>CSV 양식 받기</button>${st.readOnly?null:html`<label class="btn sm pri">CSV 가져오기<input type="file" hidden accept=".csv,text/csv" onChange=${importCsv}/></label>`}<button class="btn sm" onClick=${()=>exportCsv(st.companies)}>고객사 CSV 내려받기</button></div>
+        ${importMsg&&html`<p class="hint" style=${{marginTop:8}}>${importMsg}</p>`}</div>
+      <div class="panel"><h2>백업·복원 · 보고서</h2>
+        <p class="hint">전체 자료를 JSON 파일로 백업해 두세요. 복원하면 같은 고객사는 백업 내용으로 덮어씁니다.</p>
+        <div class="filters" style=${{marginTop:8}}><button class="btn sm" onClick=${()=>saveFile('고객관리_백업_'+today().replace(/-/g,'')+'.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),companies:st.companies,settings:st.settings},null,1))}>전체 백업 받기</button>${st.readOnly?null:html`<label class="btn sm">백업 파일로 복원<input type="file" hidden accept=".json,application/json" onChange=${importJson}/></label>`}
+          <button class="btn sm pri" onClick=${()=>makePdf(buildMonthlyReport(st.companies,st.settings,alerts))}>월간 현황 보고서 PDF</button></div></div>
+    </div>
+    <p class="hint">저장 위치: ${st.mode==='db'?'claude.ai 아티팩트 데이터베이스 (PC·휴대폰 어디서 열어도 같은 자료)':'이 브라우저 (다른 기기와 공유되지 않음)'}</p>
+  </div>`;
+}
+function parseCsv(text){const rows=[];let row=[],cur='',q=false;for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}if(cur||row.length){row.push(cur);rows.push(row)}return rows}
+function exportCsv(companies){const head=['상호','대표자','사업자등록번호','설립일','업종','주소','연락처','휴대폰','팩스','이메일','상시근로자수','최근매출액','고객상태','진행단계','최근접촉일','다음방문일','계약만료일','계약금액','미수금','메모'];
+  const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const lines=companies.map(c=>{const d=derive(c);return [c.name,c.ceo,c.bizNo,c.founded,c.industry,[c.addr,c.addr2].filter(Boolean).join(' '),c.tel,c.mobile,c.fax,c.email,c.employees,c.revenue,c.status,c.stage,d.last,d.nextVisit,d.end,d.fee,d.unpaid,c.memo].map(q).join(',')});
+  saveFile('고객사목록_'+today().replace(/-/g,'')+'.csv','﻿'+[head.join(','),...lines].join('\n'))}
+
+/* ───────── 앱 ───────── */
+function useHash(){const [h,setH]=useState(()=>location.hash.slice(1)||'home');useEffect(()=>{const f=()=>{setH(location.hash.slice(1)||'home');window.scrollTo(0,0)};window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);return h}
+function App(){
+  const st=useStore();const route=useHash();const [t,setT]=useState('');const [query,setQuery]=useState('');
+  toastSet=setT;API._all=()=>st.companies;
+  const go=r=>{if(location.hash.slice(1)===r)return;location.hash=r};
+  const alerts=useMemo(()=>computeAlerts(st.companies,st.settings,st.notif,false),[st.companies,st.settings,st.notif]);
+  if(!st.ready)return html`<div class="loading">고객 데이터를 불러오는 중…</div>`;
+  const nav=[['home','홈'],['companies','고객사'],['calendar','일정'],['alerts','알림'],['setup','환경 설정']];
+  const isC=route.startsWith('c-');const company=isC?st.companies.find(c=>c.id===route.slice(2)):null;
+  const titles={home:'오늘의 현황',companies:'고객사 관리',calendar:'일정 캘린더',alerts:'알림 센터',setup:'환경 설정'};
+  let body;
+  if(isC)body=company?html`<${CompanyDetail} key=${company.id} st=${st} company=${company} go=${go}/>`:html`<div class="wrap"><div class="panel empty">고객사를 찾을 수 없습니다. 삭제되었을 수 있습니다. <button class="btn sm" onClick=${()=>go('companies')}>목록으로</button></div></div>`;
+  else if(route==='companies')body=html`<${Companies} st=${st} go=${go} query=${query} setQuery=${setQuery}/>`;
+  else if(route==='calendar')body=html`<${CalendarView} st=${st} go=${go}/>`;
+  else if(route==='alerts')body=html`<${Alerts} st=${st} go=${go} alerts=${alerts}/>`;
+  else if(route==='setup')body=html`<${Setup} st=${st} alerts=${alerts}/>`;
+  else body=html`<${Home} st=${st} go=${go} alerts=${alerts}/>`;
+  const active=isC?'companies':route;
+  return html`<div class="shell">
+    <aside class="side"><div class="brand">법인컨설팅 고객관리<small>CONSULTING CRM</small></div>
+      <nav class="nav">${nav.map(([k,l])=>html`<a key=${k} href=${'#'+k} class=${active===k?'on':''}><span>${l}</span>${k==='alerts'&&alerts.length?html`<span class="cnt">${alerts.length}</span>`:null}</a>`)}</nav>
+      <div class="side-foot">${st.mode==='db'?'자동 저장 · 모든 기기 동기화':'브라우저 저장 모드'}</div></aside>
+    <main class="main"><div class="wrap" style=${{marginBottom:18}}>
+      ${st.mode==='local'&&html`<div class="banner">지금은 이 브라우저에만 저장됩니다. claude.ai에서 열면 모든 기기에서 같은 자료를 씁니다. [환경 설정]에서 백업을 받아 두세요.</div>`}
+      ${st.stale&&html`<div class="banner">저장소에 아직 연결되지 않았습니다. 화면의 자료가 최신이 아닐 수 있습니다.</div>`}
+      ${st.readOnly&&html`<div class="banner">보기 전용 권한입니다. 수정하려면 소유자에게 편집 권한을 요청하세요.</div>`}
+      ${!isC&&html`<div class="topbar"><h1>${titles[route]||titles.home}</h1>
+        <div class="search"><input id="global-q" placeholder="고객사 검색 (상호·대표자·전화)" value=${query} onInput=${e=>{setQuery(e.target.value);if(route!=='companies')go('companies')}}/></div>
+        <button class="btn" onClick=${()=>go('alerts')} aria-label="알림">알림 ${alerts.length?html`<span class="pill crit">${alerts.length}</span>`:''}</button></div>`}
+    </div>${body}</main>
+    ${t&&html`<div class="toast" role="status">${t}</div>`}
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById('app')).render(html`<${App}/>`);
+})();
+</script>
