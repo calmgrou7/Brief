@@ -223,7 +223,9 @@ let toastSet=null;
 function toast(msg){toastSet&&toastSet(msg);clearTimeout(toast._t);toast._t=setTimeout(()=>toastSet&&toastSet(''),3200)}
 
 /* ───────── 저장소 (db 캡빌리티, 없으면 브라우저 저장) ───────── */
-const API={};
+const API={};let USER=null,ME=null;
+const nameCache={};
+function useNames(ids){const key=[...new Set(ids.filter(Boolean))].sort().join(',');const [,force]=useState(0);useEffect(()=>{if(!USER||!USER.profiles||!key)return;let live=true;USER.profiles(key.split(',')).then(ps=>{if(!live)return;Object.keys(ps||{}).forEach(id=>{nameCache[id]=(ps[id]&&ps[id].name)||''});force(x=>x+1)}).catch(()=>{});return()=>{live=false}},[key]);return id=>id?(nameCache[id]||'팀원'):''}
 const queues={};
 function queue(key,fn){queues[key]=(queues[key]||Promise.resolve()).then(fn).catch(e=>{toast('저장하지 못했습니다: '+((e&&e.code)||(e&&e.message)||'오류'))});return queues[key]}
 const LS_KEY='corp-consult-dashboard-v1';
@@ -232,7 +234,7 @@ function lsSave(s){try{localStorage.setItem(LS_KEY,JSON.stringify({companies:s.c
 function mergeSettings(s){const d=clone(DEFAULT_SETTINGS);if(!s)return d;return {...d,...s,profile:{...d.profile,...(s.profile||{})},rules:{...d.rules,...(s.rules||{})},targets:{...d.targets,...(s.targets||{})},itemCodes:(s.itemCodes&&s.itemCodes.length)?s.itemCodes:d.itemCodes}}
 
 function useStore(){
-  const [st,setSt]=useState({ready:false,mode:'loading',companies:[],settings:clone(DEFAULT_SETTINGS),notif:{dismissed:{},snooze:{}},stale:false,readOnly:false});
+  const [st,setSt]=useState({ready:false,mode:'loading',companies:[],settings:clone(DEFAULT_SETTINGS),notif:{dismissed:{},snooze:{}},stale:false,readOnly:false,me:null,isAdmin:true});
   useEffect(()=>{
     let unsubs=[],timer,dead=false;
     (async()=>{
@@ -249,7 +251,7 @@ function useStore(){
         API.saveNotif=async n=>upd(()=>({notif:n}));
         return;
       }
-      try{const user=await window.claude.use('user');const can=user&&user.can?await user.can('data.write'):null;if(can===false)setSt(p=>({...p,readOnly:true}))}catch(e){}
+      try{const user=await window.claude.use('user');USER=user;if(user){const [can,adm,me]=await Promise.all([user.can?user.can('data.write'):null,user.canEdit?user.canEdit():true,user.id?user.id():null]);ME=me;setSt(p=>({...p,readOnly:can===false,isAdmin:adm!==false,me}))}}catch(e){}
       timer=setTimeout(()=>setSt(p=>({...p,stale:true,ready:true})),10000);
       let got={c:false};
       unsubs.push(db.collection('companies').onSnapshot(snap=>{
@@ -259,7 +261,7 @@ function useStore(){
       },e=>{clearTimeout(timer);setSt(p=>({...p,ready:true,mode:'db',stale:true}))}));
       unsubs.push(db.doc('meta/settings').onSnapshot(s=>{setSt(p=>({...p,settings:mergeSettings(s.exists?s.data():null)}))},()=>{}));
       unsubs.push(db.doc('meta/notif').onSnapshot(s=>{const d=s.exists?s.data():{};setSt(p=>({...p,notif:{dismissed:d.dismissed||{},snooze:d.snooze||{}}}))},()=>{}));
-      API.saveCompany=c=>{c=clone({...c,updatedAt:new Date().toISOString()});const id=c.id;delete c.id;return queue('c/'+id,()=>db.collection('companies').doc(id).set(c))};
+      API.saveCompany=c=>{c=clone({...c,updatedAt:new Date().toISOString(),...(ME?{updatedBy:ME}:{})});const id=c.id;delete c.id;return queue('c/'+id,()=>db.collection('companies').doc(id).set(c))};
       API.deleteCompany=id=>queue('c/'+id,()=>db.collection('companies').doc(id).delete());
       API.saveSettings=s=>queue('settings',()=>db.doc('meta/settings').set(clone(s)));
       API.saveNotif=n=>queue('notif',()=>db.doc('meta/notif').set(clone(n)));
@@ -372,7 +374,7 @@ const SCHEMAS={
   tasks:{title:'업무',fields:[{k:'title',label:'업무명',req:1},{k:'category',label:'구분',type:'select',options:['컨설팅','보험','정책자금','지원사업','인증','행정·기타']},{k:'priority',label:'우선순위',type:'select',options:['상','중','하']},{k:'status',label:'상태',type:'select',options:['대기','진행','검토','완료']},{k:'due',label:'마감일',type:'date'},{k:'assignee',label:'담당',placeholder:'본인 / 협력 세무사 등'},{k:'memo',label:'진행 메모',type:'textarea',wide:1}],
     cols:['title','category',{k:'priority',label:'우선',r:x=>html`<span class=${'pill '+({상:'crit',중:'warn',하:''}[x.priority]||'')}>${x.priority||'-'}</span>`},'status',{k:'due',label:'마감',r:x=>{const d=dday(x.due);return x.due?html`<span>${x.due} ${x.status!=='완료'&&d!=null&&d<=3?html`<span class=${'pill '+(d<0?'crit':'warn')}>${ddLabel(d)}</span>`:''}</span>`:'-'}},'assignee']},
   activities:{title:'접촉 기록',fields:[{k:'date',label:'접촉일',type:'date',req:1},{k:'method',label:'방식',type:'select',options:['방문','전화','문자','카톡','이메일','화상']},{k:'counterpart',label:'상대방'},{k:'summary',label:'내용 요약',type:'textarea',wide:1},{k:'nextAction',label:'다음 할 일'},{k:'nextDate',label:'다음 접촉 예정일',type:'date'}],
-    cols:['date','method','counterpart',{k:'summary',label:'내용',wrap:1},'nextAction','nextDate']},
+    cols:['date','method','counterpart',{k:'summary',label:'내용',wrap:1},'nextAction','nextDate',{k:'by',label:'작성자',r:x=>x.by?html`<${Who} id=${x.by}/>`:'-'}]},
   visits:{title:'재방문 일정',fields:[{k:'date',label:'날짜',type:'date',req:1},{k:'time',label:'시간',type:'time'},{k:'purpose',label:'목적'},{k:'prepare',label:'준비물'},{k:'done',label:'방문 완료',type:'check'}],
     cols:[{k:'date',label:'날짜',r:x=>{const d=dday(x.date);return html`<span>${x.date} ${!x.done&&d!=null&&d>=0&&d<=7?html`<span class=${'pill '+(d<=1?'crit':'warn')}>${ddLabel(d)}</span>`:''}</span>`}},'time','purpose','prepare',{k:'done',label:'완료',r:x=>x.done?html`<span class="pill ok">완료</span>`:html`<span class="pill">예정</span>`}]},
   funds:{title:'정책자금',fields:[{k:'name',label:'자금명',req:1},{k:'agency',label:'기관',type:'select',options:FUND_AGENCIES},{k:'kind',label:'구분',type:'select',options:['운전','시설']},{k:'requestAmt',label:'신청 금액',type:'money'},{k:'approvedAmt',label:'승인 금액',type:'money'},{k:'rate',label:'금리(%)',type:'num'},{k:'terms',label:'상환 조건',placeholder:'예: 2년 거치 3년 분할'},{k:'applyDate',label:'신청일',type:'date'},{k:'stage',label:'진행 단계',type:'select',options:FUND_STAGES},{k:'feeRate',label:'성공보수율(%)',type:'num'},{k:'feePaid',label:'성공보수 수금액',type:'money'},{k:'result',label:'결과'},{k:'checklist',label:'서류 체크리스트',type:'textarea',wide:1,placeholder:'한 줄에 하나씩'},{k:'memo',label:'메모',type:'textarea',wide:1}],
@@ -542,7 +544,7 @@ function CompanyDetail({st,company,go}){
     <div class="panel"><div class="head-card"><div style=${{minWidth:0}}>
       <button class="btn sm ghost" style=${{padding:'0 0 6px'}} onClick=${()=>go('companies')}>← 고객사 목록</button>
       <h1>${company.name}</h1>
-      <div class="meta"><span>대표 ${company.ceo||'-'}</span><span class="num">${company.mobile||company.tel||''}</span><span>${company.industry||''}</span><span>최근 접촉 ${dv.last||'-'}</span><span>다음 방문 ${dv.nextVisit||'-'}</span></div>
+      <div class="meta"><span>대표 ${company.ceo||'-'}</span><span class="num">${company.mobile||company.tel||''}</span><span>${company.industry||''}</span><span>최근 접촉 ${dv.last||'-'}</span><span>다음 방문 ${dv.nextVisit||'-'}</span>${company.updatedBy&&html`<span>마지막 수정 <${Who} id=${company.updatedBy}/> · ${(company.updatedAt||'').slice(0,10)}</span>`}</div>
       <div class="badges"><${Pill} tone=${STATUS_TONE[company.status]}>${company.status||'잠재'}<//>${company.stage&&html`<${Pill} tone="acc">${company.stage}<//>`}
         ${dv.end&&html`<${Pill} tone=${ddTone(dv.endD)}>계약 만료 ${dv.endD<0?'지남':ddLabel(dv.endD)}<//>`}
         ${certs.map(x=>html`<${Pill} key=${x.id} tone=${certTone(x)}>${x.type} · ${x.status}<//>`)}
@@ -563,7 +565,9 @@ function CompanyDetail({st,company,go}){
     ${tab==='report'&&html`<${ReportTab} company=${company} settings=${s}/>`}
   </div>`;
 }
+function Who({id}){const nm=useNames([id]);return html`<span>${id===ME?'나':nm(id)}</span>`}
 function activityHook(r,prev,company){
+  if(!prev&&ME)r.by=ME;
   if(!r.nextDate)return {row:r};
   const visits=[...(company.visits||[])];const i=visits.findIndex(v=>v.fromActivity===r.id);
   if(i>=0)visits[i]={...visits[i],date:r.nextDate,purpose:r.nextAction||visits[i].purpose};
@@ -833,7 +837,7 @@ function Setup({st,alerts}){
         ${RATIOS.map(r=>html`<${Field} key=${r.k} f=${{k:'tg-'+r.k,label:r.label+' ('+(r.op==='<='?'이하':'이상')+', '+r.unit+')',type:'num'}} value=${s.targets[r.k]} onChange=${v=>setS(p=>({...p,targets:{...p.targets,[r.k]:v}}))}/>`)}</div></div>
     </div>
     <div class="panel"><h2>컨설팅 용역 업무 목록 <span class="hint">한 줄에 하나</span></h2><textarea id="item-codes" style=${{width:'100%',minHeight:160,padding:10,border:'1px solid var(--line)',borderRadius:6,background:'var(--surface)'}} value=${s.itemCodes.join('\n')} onChange=${e=>setS(p=>({...p,itemCodes:e.target.value.split('\n')}))}></textarea></div>
-    <div class="actions" style=${{position:'sticky',bottom:'env(safe-area-inset-bottom,0px)',background:'var(--bg)',padding:'10px 0'}}>${dirty&&html`<span class="pill warn" style=${{alignSelf:'center'}}>저장 안 된 변경</span>`}<button class="btn" disabled=${!dirty} onClick=${()=>setS(clone(st.settings))}>되돌리기</button><button class="btn pri" disabled=${!dirty||st.readOnly} onClick=${()=>{const n={...s,rules:{...s.rules},itemCodes:s.itemCodes.map(x=>x.trim()).filter(Boolean)};RULE_LABELS.forEach(([k])=>{const v=n.rules[k];n.rules[k]=k==='fundStall'?N(v):(Array.isArray(v)?v:String(v).split(/[,\s]+/).filter(Boolean).map(Number).filter(x=>isFinite(x)));if(k!=='fundStall'&&!n.rules[k].length)n.rules[k]=DEFAULT_SETTINGS.rules[k]});setS(n);API.saveSettings(n).then(()=>toast('설정 저장됨'))}}>설정 저장</button></div>
+    <div class="actions" style=${{position:'sticky',bottom:'env(safe-area-inset-bottom,0px)',background:'var(--bg)',padding:'10px 0'}}>${dirty&&html`<span class="pill warn" style=${{alignSelf:'center'}}>저장 안 된 변경</span>`}<button class="btn" disabled=${!dirty} onClick=${()=>setS(clone(st.settings))}>되돌리기</button><button class="btn pri" disabled=${!dirty||st.readOnly||!st.isAdmin} onClick=${()=>{const n={...s,rules:{...s.rules},itemCodes:s.itemCodes.map(x=>x.trim()).filter(Boolean)};RULE_LABELS.forEach(([k])=>{const v=n.rules[k];n.rules[k]=k==='fundStall'?N(v):(Array.isArray(v)?v:String(v).split(/[,\s]+/).filter(Boolean).map(Number).filter(x=>isFinite(x)));if(k!=='fundStall'&&!n.rules[k].length)n.rules[k]=DEFAULT_SETTINGS.rules[k]});setS(n);API.saveSettings(n).then(()=>toast('설정 저장됨'))}}>설정 저장</button></div>
     <div class="grid g2">
       <div class="panel"><h2>데이터 옮기기</h2>
         <p class="hint">기존 엑셀 명단은 CSV(UTF-8)로 저장해서 가져오세요. 첫 줄 항목명은 양식과 같아야 합니다.</p>
@@ -844,6 +848,10 @@ function Setup({st,alerts}){
         <div class="filters" style=${{marginTop:8}}><button class="btn sm" onClick=${()=>saveFile('고객관리_백업_'+today().replace(/-/g,'')+'.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),companies:st.companies,settings:st.settings},null,1))}>전체 백업 받기</button>${st.readOnly?null:html`<label class="btn sm">백업 파일로 복원<input type="file" hidden accept=".json,application/json" onChange=${importJson}/></label>`}
           <button class="btn sm pri" onClick=${()=>makePdf(buildMonthlyReport(st.companies,st.settings,alerts))}>월간 현황 보고서 PDF</button></div></div>
     </div>
+    ${!st.isAdmin&&html`<div class="banner">환경 설정(알림 기준·목표값·내 회사 정보)은 편집자만 바꿀 수 있습니다. 고객사 자료 입력·수정은 그대로 할 수 있습니다.</div>`}
+    <div class="panel"><h2>함께 쓰는 사람 · 권한</h2><div class="tbl-wrap"><table><thead><tr><th>공유 메뉴의 권한</th><th>고객사 자료</th><th>환경 설정</th><th>화면(코드) 수정</th></tr></thead><tbody>
+      <tr><td>소유자 · 편집자</td><td>보기·입력·수정</td><td>수정</td><td>가능</td></tr><tr><td>기여자 (직원·협력사 권장)</td><td>보기·입력·수정</td><td>보기만</td><td>불가</td></tr><tr><td>뷰어 · 댓글 작성자 · 외부 링크 방문자</td><td>볼 수 없음</td><td>볼 수 없음</td><td>불가</td></tr></tbody></table></div>
+      <p class="hint" style=${{marginTop:8}}>초대는 이 페이지 오른쪽 위 공유(Share) 메뉴에서 이메일로 합니다. 같은 고객사를 두 사람이 동시에 저장하면 나중에 저장한 내용이 남으니, 담당 고객사를 나눠 쓰는 것을 권장합니다.</p></div>
     <p class="hint">저장 위치: ${st.mode==='db'?'claude.ai 아티팩트 데이터베이스 (PC·휴대폰 어디서 열어도 같은 자료)':'이 브라우저 (다른 기기와 공유되지 않음)'}</p>
   </div>`;
 }
