@@ -58,7 +58,9 @@ nav.links a:hover{color:var(--ink)}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{border:0;background:transparent;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
 .lang button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-@media (max-width:820px){nav.links,.city{display:none}}
+@media (max-width:820px){.city{display:none}nav.links>:not(.back){display:none}nav.links{margin-left:0}}
+@media (max-width:420px){.logo small{display:none}}
+nav.links a,.lang button{white-space:nowrap}
 
 /* hero + planner */
 .hero{background:linear-gradient(180deg,var(--sea) 0%,var(--sea-2) 62%,var(--dusk) 140%);color:var(--on-sea);position:relative;overflow:hidden}
@@ -165,6 +167,51 @@ ol.stops{list-style:none;margin:0;padding:0}
 .qr-box{background:#fff;padding:10px;border-radius:10px;width:180px;height:180px;display:grid;place-items:center}
 .qr-url{font-family:var(--font-data);font-size:12px;word-break:break-all;color:var(--muted);max-width:100%}
 
+
+/* views */
+nav.links button{border:0;background:none;padding:0;cursor:pointer;font-weight:500;font-size:14px;color:var(--muted)}
+nav.links button:hover{color:var(--ink)}
+nav.links .strong{color:var(--ink);font-weight:700}
+nav.links .crumb{font-size:14px;font-weight:700}
+.h1-sm{font-size:clamp(26px,4.4vw,40px)!important}
+.hero-compact .wrap{padding-block:24px 24px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px;position:relative;z-index:1}
+@media (max-width:720px){.doors{grid-template-columns:1fr}}
+.door{background:var(--surface);color:var(--ink);border-radius:18px;padding:22px;text-decoration:none;display:grid;gap:10px;align-content:start;transition:transform .15s}
+.door:hover{transform:translateY(-2px)}
+.door h3{font-size:22px;font-weight:900}
+.door .btn{justify-self:start;margin-top:6px}
+.door-dark{background:#0A1622;color:#F2F6F9;border:1px solid #2A3E52}
+.door-dark .eyebrow{color:var(--accent)}
+.door-dark p{opacity:.8}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.steps-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:820px){.steps,.steps-4{grid-template-columns:1fr}}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:12px;display:grid;gap:4px}
+.steps li::before{content:counter(s);font-family:var(--font-data);font-weight:700;font-size:13px;color:var(--muted)}
+.steps p{font-size:14px;color:var(--muted)}
+.p-hero{background:#0A1622;color:#F2F6F9}
+.p-hero .wrap{padding-block:40px}
+.p-hero .lede{margin-top:12px;max-width:620px;color:#C9D6E2;font-size:16px}
+.benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.benefits{grid-template-columns:1fr}}
+.benefit{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:6px}
+.benefit p{font-size:14px;color:var(--muted)}
+.report{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}
+@media (max-width:900px){.report{grid-template-columns:1fr}}
+.report h3{margin-bottom:12px}
+svg.chart{width:100%;height:auto;display:block}
+.hbars{display:grid;gap:10px}
+.hbar{display:grid;gap:4px;font-size:13px}
+.hbar .lbl{display:flex;justify-content:space-between;gap:8px}
+.hbar .track{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.hbar .track i{display:block;height:100%;background:var(--route)}
+.contact h2{margin-bottom:16px}
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+@media (max-width:640px){.contact-grid{grid-template-columns:1fr}}
+.contact-grid label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.contact-grid input{padding:10px 12px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--surface);font-weight:400}
+.contact-grid .btn{justify-self:start}
 footer{padding-block:40px;color:var(--muted);font-size:13px}
 footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:20px}
 
@@ -178,12 +225,22 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:2
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#plan"><span class="logo-mark">N</span><span><b>NOWRO</b><small>YOUR KOREA. RIGHT NOW.</small></span></a>
-    <nav class="links" aria-label="Main">
-      <a href="#plan" data-t="navPlan"></a>
-      <a href="#events" data-t="navEvents"></a>
-      <a href="#guides" data-t="navGuides"></a>
-      <a href="#stays" data-t="navStays"></a>
+    <a class="logo" href="#home"><span class="logo-mark">N</span><span><b>NOWRO</b><small>YOUR KOREA. RIGHT NOW.</small></span></a>
+    <nav class="links" data-for="home" aria-label="Main">
+      <a href="#trip" class="strong" data-t="navStart"></a>
+      <button type="button" data-scroll="guides" data-t="navGuides"></button>
+      <button type="button" data-scroll="events" data-t="navEvents"></button>
+      <a href="#partners" data-t="navStays"></a>
+    </nav>
+    <nav class="links" data-for="trip" aria-label="Trip" hidden>
+      <a href="#home" class="back">← <span data-t="navHome"></span></a>
+      <span class="crumb" data-t="crumbTrip"></span>
+    </nav>
+    <nav class="links" data-for="partners" aria-label="Partners" hidden>
+      <a href="#home" class="back">← <span data-t="navHome"></span></a>
+      <button type="button" data-scroll="p-benefits" data-t="navBenefits"></button>
+      <button type="button" data-scroll="p-qr" data-t="navQr"></button>
+      <button type="button" data-scroll="p-contact" data-t="navContact"></button>
     </nav>
     <div class="top-right">
       <span class="city">📍 <span data-t="city"></span></span>
@@ -196,140 +253,211 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:2
 </header>
 
 <main>
-<section class="hero" id="plan">
-  <svg class="bridge" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 96 H1200" stroke="#fff" stroke-width="2" fill="none"/>
-    <path d="M300 96 V30 M330 96 V30 M840 96 V30 M870 96 V30" stroke="#fff" stroke-width="3" fill="none"/>
-    <path d="M0 92 Q160 90 315 32 Q585 100 855 32 Q1010 90 1200 92" stroke="#C8F03C" stroke-width="2" fill="none"/>
-    <path d="M0 110 H1200" stroke="#fff" stroke-width="1" opacity=".4"/>
-  </svg>
-  <div class="wrap">
-    <p class="eyebrow">Your Korea. Right now.</p>
-    <h1 data-t="heroTitle"></h1>
-    <p class="lede" data-t="heroLede"></p>
-
-    <div class="planner" aria-label="Trip planner">
-      <div class="qr-banner" id="qr-banner">
-        <span class="qr-ico">QR</span>
-        <p id="qr-banner-text"></p>
+<!-- ============ GENERAL HOME ============ -->
+<div data-view="home">
+  <section class="hero">
+    <svg class="bridge" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 96 H1200" stroke="#fff" stroke-width="2" fill="none"/>
+      <path d="M300 96 V30 M330 96 V30 M840 96 V30 M870 96 V30" stroke="#fff" stroke-width="3" fill="none"/>
+      <path d="M0 92 Q160 90 315 32 Q585 100 855 32 Q1010 90 1200 92" stroke="#C8F03C" stroke-width="2" fill="none"/>
+    </svg>
+    <div class="wrap">
+      <p class="eyebrow">Your Korea. Right now.</p>
+      <h1 data-t="homeTitle"></h1>
+      <p class="lede" data-t="homeLede"></p>
+      <div class="doors">
+        <a class="door" href="#trip">
+          <span class="eyebrow muted" data-t="doorTripEyebrow"></span>
+          <h3 data-t="doorTripTitle"></h3>
+          <p class="muted" data-t="doorTripText"></p>
+          <span class="btn btn-lime"><span data-t="doorTripCta"></span> →</span>
+        </a>
+        <a class="door door-dark" href="#partners">
+          <span class="eyebrow" data-t="doorStayEyebrow"></span>
+          <h3 data-t="doorStayTitle"></h3>
+          <p data-t="doorStayText"></p>
+          <span class="btn btn-ghost"><span data-t="doorStayCta"></span> →</span>
+        </a>
       </div>
-      <div class="plan-grid">
-        <div>
-          <div class="field-label"><span data-t="startFrom"></span><span class="clock num" id="clock"></span></div>
-          <div class="seg" role="group">
-            <button type="button" class="chip" id="start-stay" data-start="stay"></button>
-            <button type="button" class="chip" id="start-gps" data-start="gps"></button>
-            <button type="button" class="chip" id="start-area" data-start="area"></button>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow muted" data-t="howEyebrow"></p><h2 data-t="howTitle"></h2></div></div>
+      <ol class="steps" id="home-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="guides">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow muted" data-t="guidesEyebrow"></p><h2 data-t="guidesTitle"></h2></div></div>
+      <div class="guides" id="guide-list"></div>
+    </div>
+  </section>
+
+  <section class="block" id="events">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow muted" data-t="eventsEyebrow"></p><h2><span data-t="eventsTitle"></span> <span class="sample" data-t="sampleTag"></span></h2></div></div>
+      <div class="events" id="event-list"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ TRAVELER ============ -->
+<div data-view="trip" hidden>
+  <section class="hero hero-compact" id="plan">
+    <div class="wrap">
+      <h1 class="h1-sm" data-t="tripTitle"></h1>
+      <div class="planner" aria-label="Trip planner">
+        <div class="qr-banner" id="qr-banner" hidden>
+          <span class="qr-ico">QR</span>
+          <p id="qr-banner-text"></p>
+        </div>
+        <div class="plan-grid">
+          <div>
+            <div class="field-label"><span data-t="startFrom"></span><span class="clock num" id="clock"></span></div>
+            <div class="seg" role="group">
+              <button type="button" class="chip" id="start-stay" data-start="stay" hidden></button>
+              <button type="button" class="chip" id="start-gps" data-start="gps"></button>
+              <button type="button" class="chip" id="start-area" data-start="area"></button>
+            </div>
+            <select class="area-select" id="area-select" aria-label="Area"></select>
+            <p class="warn" id="gps-warn" hidden></p>
+            <p class="note" data-t="privacy"></p>
           </div>
-          <select class="area-select" id="area-select" aria-label="Area"></select>
-          <p class="warn" id="gps-warn" hidden></p>
-          <p class="note" data-t="privacy"></p>
+          <div>
+            <div class="field-label" data-t="howLong"></div>
+            <div class="seg" role="group" id="time-chips"></div>
+          </div>
+          <div>
+            <div class="field-label"><span data-t="interests"></span><span class="muted" style="font-weight:400" data-t="pickAny"></span></div>
+            <div class="seg" role="group" id="interest-chips"></div>
+          </div>
         </div>
+      </div>
+      <div class="rightnow" id="rightnow" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="block" id="course">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow muted" data-t="yourCourse"></p><h2 id="course-title"></h2></div>
+        <p class="muted" style="max-width:420px;font-size:14px" data-t="courseHint"></p>
+      </div>
+      <div class="course">
+        <div class="map-wrap panel">
+          <svg class="map" id="map" viewBox="0 0 400 280" role="img" aria-label="Course map"></svg>
+          <p class="map-cap" data-t="mapCap"></p>
+        </div>
+        <div class="panel">
+          <div class="summary" id="summary"></div>
+          <ol class="stops" id="stops"></ol>
+          <div class="course-acts">
+            <button type="button" class="btn btn-quiet" id="btn-optimize" data-t="optimize"></button>
+            <button type="button" class="btn btn-quiet" id="btn-reset" data-t="reset"></button>
+            <button type="button" class="btn btn-lime" id="btn-save" data-t="save"></button>
+            <span class="muted" style="align-self:center;font-size:13px" id="saved-count"></span>
+          </div>
+          <div id="saved-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="nearby">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow muted" data-t="nearbyEyebrow"></p><h2 data-t="nearbyTitle"></h2></div></div>
+      <div class="near-filter" id="near-filter" role="group"></div>
+      <div class="near" id="near"></div>
+      <div class="more"><button type="button" class="btn btn-quiet" id="btn-more"></button></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PARTNERS (stays) ============ -->
+<div data-view="partners" hidden>
+  <section class="p-hero">
+    <div class="wrap">
+      <p class="eyebrow" style="color:var(--accent)" data-t="pEyebrow"></p>
+      <h1 class="h1-sm" data-t="pTitle"></h1>
+      <p class="lede" data-t="pLede"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+        <button type="button" class="btn btn-lime" data-scroll="p-qr" data-t="pCta"></button>
+        <button type="button" class="btn btn-ghost" data-scroll="p-contact" data-t="pCta2"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="p-benefits">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 data-t="benefitsTitle"></h2></div></div>
+      <div class="benefits" id="benefits"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 data-t="pHowTitle"></h2></div></div>
+      <ol class="steps steps-4" id="p-steps"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="p-qr">
+    <div class="wrap">
+      <div class="stays">
         <div>
-          <div class="field-label" data-t="howLong"></div>
-          <div class="seg" role="group" id="time-chips"></div>
+          <h2 data-t="qrTitle"></h2>
+          <p style="margin-top:8px;opacity:.85" data-t="qrLede"></p>
+          <form class="qr-form" id="qr-form">
+            <label for="stay-name" class="field-label" style="margin:0" data-t="stayName"></label>
+            <input id="stay-name" type="text" maxlength="40" value="">
+            <label for="stay-area" class="field-label" style="margin:0" data-t="stayArea"></label>
+            <select id="stay-area"></select>
+            <button type="submit" class="btn btn-lime" style="justify-self:start" data-t="makeQr"></button>
+          </form>
         </div>
-        <div>
-          <div class="field-label"><span data-t="interests"></span><span class="muted" style="font-weight:400" data-t="pickAny"></span></div>
-          <div class="seg" role="group" id="interest-chips"></div>
+        <div class="qr-out">
+          <div class="qr-box" id="qr-box"></div>
+          <strong id="qr-title"></strong>
+          <p class="qr-url" id="qr-url"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+            <button type="button" class="btn btn-quiet btn-sm" id="btn-copy" data-t="copyLink"></button>
+            <button type="button" class="btn btn-lime btn-sm" id="btn-preview" data-t="previewGuest"></button>
+          </div>
+          <p class="note" data-t="qrSave"></p>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="rightnow" id="rightnow" aria-live="polite"></div>
-  </div>
-</section>
-
-<section class="block" id="course">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow muted" data-t="yourCourse"></p>
-        <h2 id="course-title"></h2>
-      </div>
-      <p class="muted" style="max-width:420px;font-size:14px" data-t="courseHint"></p>
-    </div>
-    <div class="course">
-      <div class="map-wrap panel">
-        <svg class="map" id="map" viewBox="0 0 400 280" role="img" aria-label="Course map"></svg>
-        <p class="map-cap" data-t="mapCap"></p>
-      </div>
-      <div class="panel">
-        <div class="summary" id="summary"></div>
-        <ol class="stops" id="stops"></ol>
-        <div class="course-acts">
-          <button type="button" class="btn btn-quiet" id="btn-optimize" data-t="optimize"></button>
-          <button type="button" class="btn btn-quiet" id="btn-reset" data-t="reset"></button>
-          <button type="button" class="btn btn-lime" id="btn-save" data-t="save"></button>
-          <span class="muted" style="align-self:center;font-size:13px" id="saved-count"></span>
-        </div>
-        <div id="saved-list"></div>
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow muted" data-t="reportEyebrow"></p><h2><span data-t="reportTitle"></span> <span class="sample" data-t="sampleTag"></span></h2></div></div>
+      <div class="report">
+        <div class="panel"><h3 data-t="scans"></h3><svg class="chart" id="scan-chart" viewBox="0 0 420 200" role="img" aria-label="Scans per week"></svg></div>
+        <div class="panel"><h3 data-t="topPlaces"></h3><div class="hbars" id="top-places"></div></div>
+        <div class="panel"><h3 data-t="languages"></h3><div class="hbars" id="langs"></div></div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="block" id="nearby">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow muted" data-t="nearbyEyebrow"></p>
-        <h2 data-t="nearbyTitle"></h2>
-      </div>
-    </div>
-    <div class="near-filter" id="near-filter" role="group"></div>
-    <div class="near" id="near"></div>
-    <div class="more"><button type="button" class="btn btn-quiet" id="btn-more"></button></div>
-  </div>
-</section>
-
-<section class="block" id="events">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow muted" data-t="eventsEyebrow"></p>
-        <h2><span data-t="eventsTitle"></span> <span class="sample" data-t="sampleTag"></span></h2>
-      </div>
-    </div>
-    <div class="events" id="event-list"></div>
-  </div>
-</section>
-
-<section class="block" id="guides">
-  <div class="wrap">
-    <div class="sec-head"><div><p class="eyebrow muted" data-t="guidesEyebrow"></p><h2 data-t="guidesTitle"></h2></div></div>
-    <div class="guides" id="guide-list"></div>
-  </div>
-</section>
-
-<section class="block" id="stays">
-  <div class="wrap">
-    <div class="stays">
-      <div>
-        <p class="eyebrow" style="color:var(--accent)" data-t="staysEyebrow"></p>
-        <h2 style="margin-top:6px" data-t="staysTitle"></h2>
-        <ul id="stays-points"></ul>
-        <form class="qr-form" id="qr-form">
-          <label for="stay-name" class="field-label" style="margin:0" data-t="stayName"></label>
-          <input id="stay-name" type="text" maxlength="40" value="">
-          <label for="stay-area" class="field-label" style="margin:0" data-t="stayArea"></label>
-          <select id="stay-area"></select>
-          <button type="submit" class="btn btn-lime" style="justify-self:start" data-t="makeQr"></button>
+  <section class="block" id="p-contact">
+    <div class="wrap">
+      <div class="panel contact">
+        <h2 data-t="contactTitle"></h2>
+        <form id="contact-form" class="contact-grid">
+          <label><span data-t="cName"></span><input id="c-name" type="text" required></label>
+          <label><span data-t="cStay"></span><input id="c-stay" type="text" required></label>
+          <label><span data-t="cContact"></span><input id="c-contact" type="text" required></label>
+          <label><span data-t="cRooms"></span><input id="c-rooms" type="number" min="1" max="500" value="8"></label>
+          <button type="submit" class="btn btn-lime" data-t="cSend"></button>
         </form>
       </div>
-      <div class="qr-out">
-        <div class="qr-box" id="qr-box"></div>
-        <strong id="qr-title"></strong>
-        <p class="qr-url" id="qr-url"></p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-          <button type="button" class="btn btn-quiet btn-sm" id="btn-copy" data-t="copyLink"></button>
-          <button type="button" class="btn btn-lime btn-sm" id="btn-preview" data-t="previewGuest"></button>
-        </div>
-        <p class="note" data-t="qrSave"></p>
-      </div>
     </div>
-  </div>
-</section>
+  </section>
+</div>
 </main>
 
 <footer>
@@ -383,6 +511,18 @@ sp1:"Guests skip the location prompt: the start point is your front door.",sp2:"
 stayName:"Stay name",stayArea:"Neighborhood",makeQr:"Make QR",copyLink:"Copy link",previewGuest:"Preview as a guest",copied:"Link copied",copyFail:"Copy failed. Select the link text instead.",
 qrSave:"To keep the QR, take a screenshot of this card.",qrFor:"QR for {stay}",
 taxiLead:"Show this screen to your taxi driver",close:"Close",
+navStart:"Start a trip",navHome:"Home",crumbTrip:"Trip planner",navBenefits:"Benefits",navQr:"Make a QR",navContact:"Contact",
+homeTitle:"Busan, planned from where you stand.",homeLede:"NOWRO turns your start point and free time into a walkable course, with travel times and Korean map links.",
+doorTripEyebrow:"For travelers",doorTripTitle:"Get a course from where you are",doorTripText:"Pick a start point, your time and what you like. Edit the course and head out. Free, no sign-up.",doorTripCta:"Plan my trip",
+doorStayEyebrow:"For guesthouses & hotels",doorStayTitle:"Give every guest a ready-made course",doorStayText:"Put one QR in your rooms. Guests start from your front door, in their language.",doorStayCta:"See how it works",
+howEyebrow:"How it works",howTitle:"Three steps, under a minute",h1t:"Pick where you start",h1d:"Your stay's QR, your location, or a neighborhood.",h2t:"Tell us your time and taste",h2d:"From one hour to a full day: sea, food, culture or night views.",h3t:"Walk the course",h3d:"Travel time between stops, opening hours, and Naver or Kakao Map directions.",
+tripTitle:"Plan your Busan course",
+pEyebrow:"NOWRO for stays",pTitle:"Guests ask “where should we go?” every day. Let one QR answer.",pLede:"Guests scan the QR in their room and get a course that starts at your door, in English or Korean. You see how many used it.",pCta:"Make a sample QR",pCta2:"Ask about joining",
+benefitsTitle:"What you get",b1t:"Fewer front-desk questions",b1d:"Directions, opening hours and taxi cards are on the guest's phone.",b2t:"Better reviews",b2d:"Guests remember the host who handed them a plan.",b3t:"A weekly report",b3d:"Scans, popular places and guest languages, every Monday.",
+pHowTitle:"How joining works",ph1t:"Apply",ph1d:"Send your stay's name and address.",ph2t:"Get your QR",ph2d:"A QR and a printable room card tied to your address.",ph3t:"Place it in rooms",ph3d:"Desk, room door or welcome card.",ph4t:"Guests scan, you get reports",ph4d:"Courses start at your stay. The report arrives weekly.",
+qrTitle:"Try it with your stay",qrLede:"Enter your stay's name to see its QR and the screen your guests will get.",
+reportEyebrow:"Weekly report",reportTitle:"What a partner sees",scans:"QR scans per week",topPlaces:"Where guests went",languages:"Guest languages",
+contactTitle:"Ask about joining",cName:"Your name",cStay:"Stay name",cContact:"Phone or email",cRooms:"Number of rooms",cSend:"Send inquiry",contactToast:"This is a prototype, so the inquiry was not sent.",
 footer1:"Design prototype. Places, hours and events are sample data; travel times are estimates from straight-line distance.",
 footer2:"Live version: places and events from Korea Tourism Organization TourAPI, travel times from a transit API."},
 ko:{navPlan:"코스 짜기",navEvents:"행사",navGuides:"동네 가이드",navStays:"숙소 파트너",city:"부산 · 대한민국",
@@ -411,6 +551,18 @@ sp1:"위치 허용 없이 숙소 문 앞이 출발지가 됩니다.",sp2:"영어
 stayName:"숙소 이름",stayArea:"동네",makeQr:"QR 만들기",copyLink:"링크 복사",previewGuest:"손님 화면 미리보기",copied:"링크를 복사했어요",copyFail:"복사하지 못했어요. 링크를 직접 선택해 주세요.",
 qrSave:"QR을 보관하려면 이 카드를 캡처하세요.",qrFor:"{stay} 전용 QR",
 taxiLead:"이 화면을 택시 기사님께 보여주세요",close:"닫기",
+navStart:"여행 시작하기",navHome:"홈",crumbTrip:"여행 코스",navBenefits:"혜택",navQr:"QR 만들기",navContact:"문의",
+homeTitle:"지금 서 있는 곳에서 시작하는 부산.",homeLede:"출발지와 남은 시간만 알려주면, 나우로가 걸어서 이어지는 코스와 이동 시간, 길찾기까지 연결해 드려요.",
+doorTripEyebrow:"여행객",doorTripTitle:"지금 있는 곳에서 코스 받기",doorTripText:"출발지, 시간, 취향만 고르세요. 코스를 고쳐서 바로 출발하면 됩니다. 무료, 가입 없음.",doorTripCta:"내 코스 짜기",
+doorStayEyebrow:"게스트하우스·호텔 사장님",doorStayTitle:"손님마다 숙소에서 출발하는 코스를",doorStayText:"객실에 QR 하나만 두세요. 손님은 자기 언어로, 숙소 문 앞에서 출발하는 코스를 받습니다.",doorStayCta:"자세히 보기",
+howEyebrow:"이용 방법",howTitle:"1분이면 충분한 3단계",h1t:"출발지 고르기",h1d:"숙소 QR, 현재 위치, 또는 동네 선택.",h2t:"시간과 취향 고르기",h2d:"1시간부터 하루까지. 바다, 음식, 문화, 야경.",h3t:"코스 따라 걷기",h3d:"장소 사이 이동 시간, 영업시간, 네이버·카카오맵 길찾기.",
+tripTitle:"부산 여행 코스 짜기",
+pEyebrow:"숙소 파트너",pTitle:"“어디 가면 좋아요?” 매일 받는 질문, QR 하나로 답하세요.",pLede:"손님이 객실 QR을 스캔하면 숙소에서 출발하는 코스를 영어·한국어로 바로 받습니다. 몇 명이 썼는지도 확인할 수 있어요.",pCta:"예시 QR 만들어보기",pCta2:"가입 문의하기",
+benefitsTitle:"사장님이 얻는 것",b1t:"프런트 문의 감소",b1d:"길 안내, 영업시간, 택시 카드가 손님 폰에 다 있어요.",b2t:"더 좋은 리뷰",b2d:"여행 계획까지 챙겨준 숙소를 손님은 기억합니다.",b3t:"주간 리포트",b3d:"스캔 수, 인기 장소, 손님 언어를 매주 월요일에 보내드려요.",
+pHowTitle:"가입 절차",ph1t:"신청",ph1d:"숙소 이름과 주소를 보내주세요.",ph2t:"QR 받기",ph2d:"숙소 주소가 연결된 QR과 객실용 안내 카드를 드려요.",ph3t:"객실에 비치",ph3d:"데스크, 객실 문, 웰컴 카드 어디든.",ph4t:"손님 스캔 · 리포트",ph4d:"코스는 숙소에서 출발하고, 리포트는 매주 도착해요.",
+qrTitle:"우리 숙소로 직접 해보기",qrLede:"숙소 이름을 넣으면 QR과 손님이 보게 될 화면을 바로 확인할 수 있어요.",
+reportEyebrow:"주간 리포트",reportTitle:"파트너 숙소가 받는 리포트",scans:"주별 QR 스캔 수",topPlaces:"손님이 간 곳",languages:"손님 언어",
+contactTitle:"가입 문의",cName:"담당자 이름",cStay:"숙소 이름",cContact:"전화 또는 이메일",cRooms:"객실 수",cSend:"문의 보내기",contactToast:"시안이라 문의가 실제로 전송되지는 않았어요.",
 footer1:"디자인 시안입니다. 장소·영업시간·행사는 예시 데이터이며, 이동 시간은 직선거리 기반 추정치예요.",
 footer2:"실서비스: 장소·행사는 한국관광공사 TourAPI, 이동 시간은 대중교통 API로 연결합니다."}
 };
@@ -471,7 +623,7 @@ const TIMES=[60,120,240,480];
 const INTERESTS=["ocean","food","culture","night"];
 
 /* ---------- state ---------- */
-const S={startMode:"stay",area:"gwangalli",stay:{...STAY_DEMO},budget:120,interests:new Set(["ocean"]),course:[],suggested:[],nearTag:"all",nearAll:false,qr:null};
+const S={view:"home",startMode:"area",area:"gwangalli",stay:null,budget:120,interests:new Set(["ocean"]),course:[],suggested:[],nearTag:"all",nearAll:false,qr:null};
 
 /* ---------- helpers ---------- */
 function seoulNow(){
@@ -497,7 +649,7 @@ const fmtH=h=>(h>=24?"24":String(h).padStart(2,"0"))+":00";
 const fmtDur=m=>{const h=Math.floor(m/60),mm=m%60;return lang==="ko"?(h?h+"시간 ":"")+(mm||!h?mm+"분":""):(h?h+"h ":"")+(mm||!h?mm+"m":"");};
 const byId=id=>P.find(p=>p.id===id);
 function startPoint(){
-  if(S.startMode==="stay") return {lat:S.stay.lat,lng:S.stay.lng,en:S.stay.en,ko:S.stay.ko};
+  if(S.startMode==="stay"&&S.stay) return {lat:S.stay.lat,lng:S.stay.lng,en:S.stay.en,ko:S.stay.ko};
   const a=AREAS.find(x=>x.id===S.area)||AREAS[0];
   return {lat:a.lat,lng:a.lng,en:a.en,ko:a.ko};
 }
@@ -558,15 +710,21 @@ function renderStatic(){
   $("#stay-area").innerHTML=AREAS.map(a=>`<option value="${a.id}">${esc(lang==="ko"?a.ko:a.en)}</option>`).join("");
   $("#time-chips").innerHTML=TIMES.map(m=>`<button type="button" class="chip lime" data-time="${m}" aria-pressed="${S.budget===m}">${t("t"+m)}</button>`).join("");
   $("#interest-chips").innerHTML=INTERESTS.map(i=>`<button type="button" class="chip" data-int="${i}" aria-pressed="${S.interests.has(i)}">${t("i"+i)}</button>`).join("");
-  $("#stays-points").innerHTML=["sp1","sp2","sp3"].map(k=>`<li>${esc(t(k))}</li>`).join("");
+  const stepList=ks=>ks.map(k=>`<li><h3>${esc(t(k+"t"))}</h3><p>${esc(t(k+"d"))}</p></li>`).join("");
+  $("#home-steps").innerHTML=stepList(["h1","h2","h3"]);
+  $("#p-steps").innerHTML=stepList(["ph1","ph2","ph3","ph4"]);
+  $("#benefits").innerHTML=["b1","b2","b3"].map(k=>`<div class="benefit"><h3>${esc(t(k+"t"))}</h3><p>${esc(t(k+"d"))}</p></div>`).join("");
+  renderReport();
   $("#btn-more").textContent=S.nearAll?t("showLess"):t("showMore");
   renderEvents();renderGuides();renderQr();
 }
 function renderStart(){
   ["stay","gps","area"].forEach(m=>$("#start-"+m).setAttribute("aria-pressed",S.startMode===m?"true":"false"));
   $("#area-select").hidden=S.startMode==="stay";
-  const stayName=lang==="ko"?S.stay.ko:S.stay.en;
-  $("#qr-banner-text").innerHTML=S.startMode==="stay"?t("qrScanned",{stay:esc(stayName)})+(S.stay.sample?` <span class="sample">${t("sampleTag")}</span>`:""):esc(t("qrNone"));
+  $("#start-stay").hidden=!S.stay;
+  const inStay=S.startMode==="stay"&&!!S.stay;
+  $("#qr-banner").hidden=!inStay;
+  if(inStay) $("#qr-banner-text").innerHTML=t("qrScanned",{stay:esc(lang==="ko"?S.stay.ko:S.stay.en)});
   $("#start-stay").textContent=t("stay");
   $("#clock").textContent=(lang==="ko"?"부산 ":"Busan ")+seoulNow().label;
 }
@@ -712,7 +870,8 @@ document.addEventListener("click",e=>{
   if(b.dataset.add){if(!S.course.includes(b.dataset.add)&&S.course.length<8){S.course.push(b.dataset.add);renderDynamic();}return;}
   if(b.dataset.remove){S.course=S.course.filter(x=>x!==b.dataset.remove);renderDynamic();return;}
   if(b.dataset.near){S.nearTag=b.dataset.near;renderNear();return;}
-  if(b.dataset.planArea){S.startMode="area";S.area=b.dataset.planArea;$("#area-select").value=S.area;replan();document.getElementById("plan").scrollIntoView({behavior:"smooth"});return;}
+  if(b.dataset.planArea){S.startMode="area";S.area=b.dataset.planArea;$("#area-select").value=S.area;replan();go("trip");return;}
+  if(b.dataset.scroll){const el=document.getElementById(b.dataset.scroll);if(el)el.scrollIntoView({behavior:"smooth"});return;}
   if(b.dataset.taxi){const p=byId(b.dataset.taxi);$("#taxi-name").textContent=p.ko;$("#taxi-en").textContent=p.en;$("#taxi").hidden=false;$("#taxi-close").focus();return;}
   if(b.dataset.load){let list=[];try{list=JSON.parse(localStorage.getItem("nowro-saved")||"[]");}catch(_){}const c=list[+b.dataset.load];if(c){S.course=c.ids.filter(byId);renderDynamic();}return;}
   switch(b.id){
@@ -729,7 +888,7 @@ document.addEventListener("click",e=>{
       break;
     case "btn-preview":{const a=AREAS.find(x=>x.id===S.qr.area);
       S.stay={id:slug(S.qr.name),en:S.qr.name,ko:S.qr.name,lat:a.lat+0.0012,lng:a.lng-0.0015,area:a.id,sample:false};
-      S.startMode="stay";replan();document.getElementById("plan").scrollIntoView({behavior:"smooth"});break;}
+      S.startMode="stay";replan();go("trip");break;}
   }
 });
 function selectUrl(){const r=document.createRange();r.selectNodeContents($("#qr-url"));const s=getSelection();s.removeAllRanges();s.addRange(r);}
@@ -737,11 +896,40 @@ $("#taxi").addEventListener("click",e=>{if(e.target.id==="taxi")$("#taxi").hidde
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#taxi").hidden=true;});
 $("#area-select").addEventListener("change",e=>{S.area=e.target.value;S.startMode="area";replan();});
 $("#qr-form").addEventListener("submit",e=>{e.preventDefault();renderQr();});
+$("#contact-form").addEventListener("submit",e=>{e.preventDefault();toast(t("contactToast"));});
+
+/* ---------- partner report (sample numbers) ---------- */
+function renderReport(){
+  const weeks=["10/6","10/13","10/20","10/27","11/3","11/10","11/17","11/24"], vals=[42,55,61,48,73,88,95,102];
+  const W=420,H=200,l=30,r=10,top=18,bot=26,max=120, bw=(W-l-r)/vals.length;
+  let g="";
+  [0,40,80,120].forEach(v=>{const y=top+(H-top-bot)*(1-v/max);g+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${l-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v}</text>`;});
+  vals.forEach((v,i)=>{const h=(H-top-bot)*v/max,x=l+i*bw+bw*0.18,y=H-bot-h,last=i===vals.length-1;
+    g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.64).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${last?"var(--accent)":"var(--route)"}" ${last?'stroke="var(--ink)" stroke-width="1"':""}/>`;
+    if(last) g+=`<text x="${(x+bw*0.32).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${v}</text>`;
+    g+=`<text x="${(x+bw*0.32).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--muted)">${weeks[i]}</text>`;});
+  $("#scan-chart").innerHTML=g;
+  const bars=rows=>rows.map(([n,v])=>`<div class="hbar"><div class="lbl"><span>${esc(n)}</span><b class="num">${v}%</b></div><div class="track"><i style="width:${v}%"></i></div></div>`).join("");
+  $("#top-places").innerHTML=bars([[nm(byId("gwangalli-beach")),34],[nm(byId("millak")),21],[nm(byId("thebay")),14],[nm(byId("igidae")),9]]);
+  $("#langs").innerHTML=bars([["English",46],["日本語",22],["中文",18],["한국어",14]]);
+}
+
+/* ---------- views: home (general) · trip (travelers) · partners (stays) ---------- */
+const VIEWS=["home","trip","partners"];
+function route(){
+  const h=location.hash.slice(1), v=VIEWS.includes(h)?h:"home";
+  document.querySelectorAll("[data-view]").forEach(el=>el.hidden=el.dataset.view!==v);
+  document.querySelectorAll("[data-for]").forEach(el=>el.hidden=el.dataset.for!==v);
+  S.view=v; window.scrollTo(0,0);
+}
+function go(v){ if(location.hash.slice(1)===v) route(); else location.hash=v; }
+window.addEventListener("hashchange",route);
 
 /* ---------- boot ---------- */
 renderStatic();
 suggest();
 renderDynamic();
+route();
 setInterval(()=>{$("#clock").textContent=(lang==="ko"?"부산 ":"Busan ")+seoulNow().label;},30000);
 })();
 </script>
