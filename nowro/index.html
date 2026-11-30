@@ -256,6 +256,34 @@ nav.links button.back{border:1.5px solid var(--line);border-radius:999px;padding
 .inq li{display:grid;gap:2px;border-bottom:1px solid var(--line);padding-bottom:10px}
 .inq small{color:var(--muted)}
 .foot-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+
+/* host courses */
+.small-login{font-size:13px!important;margin-left:auto}
+.host-courses{display:grid;gap:10px;margin-bottom:18px}
+.host-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.host-head .qr-ico{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:900;font-size:13px}
+.host-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.host-card{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px;cursor:pointer;display:grid;gap:4px;color:var(--ink)}
+.host-card[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.host-card .meta{font-size:13px;color:var(--muted)}
+.host-card.auto{border-style:dashed}
+.host-note{font-size:13px;margin-top:6px;background:var(--accent-soft);border-radius:8px;padding:6px 10px}
+.hc-fields{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin-top:14px}
+@media (max-width:720px){.hc-fields{grid-template-columns:1fr}}
+.hc-fields label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.hc-fields input,.hc-stops input,.hc-add select{padding:9px 11px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--surface);font-weight:400;min-width:0}
+.hc-auto{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px;border-radius:var(--r-sm);background:var(--surface-2)}
+.hc-auto .chip{padding:5px 11px;font-size:13px}
+.hc-stops{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:4px}
+.hc-stop{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.hc-stop .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:13px}
+.hc-stop input{width:100%;margin-top:6px}
+.hc-stop .acts{display:flex;gap:4px}
+.hc-leg{font-size:12px;color:var(--muted);padding-left:38px}
+.hc-add{display:flex;gap:8px;margin-top:10px}
+.hc-add select{flex:1}
+.hc-check{font-size:13px;margin-top:10px;display:grid;gap:4px}
+.hc-public{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700;margin-right:auto}
 footer{padding-block:40px;color:var(--muted);font-size:13px}
 footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:20px}
 
@@ -274,8 +302,7 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:2
       <a href="#trip" class="strong" data-t="navStart"></a>
       <button type="button" data-scroll="guides" data-t="navGuides"></button>
       <button type="button" data-scroll="events" data-t="navEvents"></button>
-      <a href="#partners" data-t="navStays"></a>
-      <a href="#partner-login" class="back login-link" data-t="navLogin"></a>
+      <a href="#partner-login" class="back login-link small-login" data-t="navLogin"></a>
     </nav>
     <nav class="links" data-for="trip" aria-label="Trip" hidden>
       <a href="#home" class="back">← <span data-t="navHome"></span></a>
@@ -332,12 +359,12 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:2
           <p class="muted" data-t="doorTripText"></p>
           <span class="btn btn-lime"><span data-t="doorTripCta"></span> →</span>
         </a>
-        <a class="door door-dark" href="#partners">
-          <span class="eyebrow" data-t="doorStayEyebrow"></span>
-          <h3 data-t="doorStayTitle"></h3>
-          <p data-t="doorStayText"></p>
-          <span class="btn btn-ghost"><span data-t="doorStayCta"></span> →</span>
-        </a>
+        <div class="door door-dark">
+          <span class="eyebrow" data-t="doorQrEyebrow"></span>
+          <h3 data-t="doorQrTitle"></h3>
+          <p data-t="doorQrText"></p>
+          <button type="button" class="btn btn-ghost" id="btn-qr-demo"><span data-t="doorQrCta"></span> →</button>
+        </div>
       </div>
     </div>
   </section>
@@ -404,8 +431,9 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:2
     <div class="wrap">
       <div class="sec-head">
         <div><p class="eyebrow muted" data-t="yourCourse"></p><h2 id="course-title"></h2></div>
-        <p class="muted" style="max-width:420px;font-size:14px" data-t="courseHint"></p>
+        <p class="muted" style="max-width:420px;font-size:14px" id="course-hint"></p>
       </div>
+      <div class="host-courses" id="host-courses" hidden></div>
       <div class="course">
         <div class="map-wrap panel">
           <svg class="map" id="map" viewBox="0 0 400 280" role="img" aria-label="Course map"></svg>
@@ -552,6 +580,33 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:2
       <div class="kpis" id="app-kpis"></div>
 
       <div id="app-stay" class="app-grid">
+        <div class="panel host-editor" style="grid-column:1/-1">
+          <p class="eyebrow muted" data-t="hcEyebrow"></p>
+          <h3 style="margin:4px 0 4px" data-t="hcTitle"></h3>
+          <p class="muted" style="font-size:14px;max-width:640px" data-t="hcLede"></p>
+          <div class="seg" id="hc-tabs" style="margin-top:14px"></div>
+          <div class="hc-fields">
+            <label><span data-t="hcName"></span><input id="hc-name" type="text" maxlength="40"></label>
+            <label><span data-t="hcIntro"></span><input id="hc-intro" type="text" maxlength="90"></label>
+          </div>
+          <div class="hc-auto">
+            <span class="field-label" style="margin:0" data-t="hcAutoLabel"></span>
+            <div class="seg" id="hc-budget"></div>
+            <button type="button" class="btn btn-quiet btn-sm" id="hc-auto" data-t="hcAuto"></button>
+          </div>
+          <ol class="hc-stops" id="hc-stops"></ol>
+          <div class="hc-add">
+            <select id="hc-add-select" aria-label="Place"></select>
+            <button type="button" class="btn btn-quiet btn-sm" id="hc-add" data-t="hcAdd"></button>
+          </div>
+          <div class="hc-check" id="hc-check"></div>
+          <div class="course-acts">
+            <label class="hc-public"><input type="checkbox" id="hc-public"> <span data-t="hcPublic"></span></label>
+            <button type="button" class="btn btn-lime" id="hc-save" data-t="hcSave"></button>
+            <button type="button" class="btn btn-quiet" id="hc-new" data-t="hcNew"></button>
+            <button type="button" class="btn btn-quiet" id="hc-preview" data-t="previewGuest"></button>
+          </div>
+        </div>
         <div class="panel"><h3 data-t="scans"></h3><svg class="chart" id="app-scan-chart" viewBox="0 0 420 200" role="img" aria-label="Scans per week"></svg></div>
         <div class="panel qr-mini">
           <h3 data-t="myQr"></h3>
@@ -638,7 +693,7 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:2
     <strong style="color:var(--ink)">NOWRO KOREA</strong>
     <p data-t="footer1"></p>
     <p data-t="footer2"></p>
-    <p class="foot-links"><a href="#trip" data-t="navStart"></a><a href="#partners" data-t="navStays"></a><a href="#partner-login" data-t="navLogin"></a><a href="#admin-login">Admin</a></p>
+    <p class="foot-links"><a href="#trip" data-t="navStart"></a><a href="#partner-login" data-t="navLogin"></a><a href="#admin-login">Admin</a></p>
   </div>
 </footer>
 
@@ -685,6 +740,10 @@ sp1:"Guests skip the location prompt: the start point is your front door.",sp2:"
 stayName:"Stay name",stayArea:"Neighborhood",makeQr:"Make QR",copyLink:"Copy link",previewGuest:"Preview as a guest",copied:"Link copied",copyFail:"Copy failed. Select the link text instead.",
 qrSave:"To keep the QR, take a screenshot of this card.",qrFor:"QR for {stay}",
 taxiLead:"Show this screen to your taxi driver",close:"Close",
+doorQrEyebrow:"Staying at a partner stay?",doorQrTitle:"Scan the QR in your room",doorQrText:"Your host picked courses that start at your door. No sign-up, it opens right away.",doorQrCta:"See an example",
+hostPicks:"Courses picked by {stay}",hostBy:"Picked by your host",autoPick:"NOWRO auto course",autoMeta:"Built from your time and interests",hostSays:"Host tip",hostHint:"You can still remove stops or add nearby places.",hostCourseTitle:"{name}",stopsN:"{n} stops",
+hcEyebrow:"Made with NOWRO",hcTitle:"Courses for your guests",hcLede:"NOWRO drafts a course from your stay with live opening hours and travel times. Swap places, add your own tips, and publish. Guests who scan your QR see these first.",
+hcName:"Course name",hcIntro:"One line for guests",hcAutoLabel:"Draft with NOWRO",hcAuto:"Fill with NOWRO picks",hcAdd:"Add place",hcNotePh:"Your tip for guests (e.g. best seat, what to order)",hcPublic:"Show to guests",hcSave:"Save",hcNew:"New course",hcSaved:"Saved. QR guests see it now (prototype).",hcTotal:"Total about {d} from your stay",hcClosed:"{p} is closed at the planned time.",hcOk:"All places open at the planned times.",hcEmpty:"Add places or fill with NOWRO picks.",hcDraft:"Draft",hcLive:"Live",
 navLogin:"Partner login",loginEyebrow:"Partners",loginTitle:"Partner login",loginLede:"For stays and shops that work with NOWRO.",roleStay:"Stay",roleShop:"Shop / restaurant",email:"Email",password:"Password",signIn:"Log in",demoIn:"View demo account",notPartner:"Not a partner yet?",applyLink:"Ask about joining",protoAuth:"Prototype: no real sign-in happens. Any email and password open the demo.",logout:"Log out",
 appStayEyebrow:"Stay partner",appShopEyebrow:"Shop partner",kScans:"Scans this week",kCourses:"Courses made",kTopLang:"Top guest language",kWeek:"vs last week",kViews:"Shown in courses",kDirections:"Direction taps",kCoupons:"Coupons used",kRating:"Guest saves",
 myQr:"Your room QR",myQrText:"Print it on room cards. Guests start their course from your stay.",shopInfo:"Shop details",shopName:"Shop name",category:"Category",iFood:"Food",cafe:"Cafe",souvenir:"Souvenirs",hours:"Hours",saveInfo:"Save",savedInfo:"Saved on this screen (prototype)",couponsTitle:"Coupons shown to travelers",couponAdd:"Add",couponPh:"e.g. Free drink with NOWRO course",on:"On",off:"Off",
@@ -728,6 +787,10 @@ sp1:"위치 허용 없이 숙소 문 앞이 출발지가 됩니다.",sp2:"영어
 stayName:"숙소 이름",stayArea:"동네",makeQr:"QR 만들기",copyLink:"링크 복사",previewGuest:"손님 화면 미리보기",copied:"링크를 복사했어요",copyFail:"복사하지 못했어요. 링크를 직접 선택해 주세요.",
 qrSave:"QR을 보관하려면 이 카드를 캡처하세요.",qrFor:"{stay} 전용 QR",
 taxiLead:"이 화면을 택시 기사님께 보여주세요",close:"닫기",
+doorQrEyebrow:"제휴 숙소에 묵고 있나요?",doorQrTitle:"객실의 QR을 스캔하세요",doorQrText:"사장님이 골라둔, 숙소에서 출발하는 코스가 가입 없이 바로 열려요.",doorQrCta:"예시 보기",
+hostPicks:"{stay} 사장님 추천 코스",hostBy:"사장님 추천",autoPick:"나우로 자동 추천",autoMeta:"내 시간과 관심사로 만든 코스",hostSays:"사장님 한마디",hostHint:"장소를 빼거나 근처 장소를 더해도 돼요.",hostCourseTitle:"{name}",stopsN:"{n}곳",
+hcEyebrow:"나우로와 함께 만드는",hcTitle:"우리 숙소 손님 추천 코스",hcLede:"나우로가 숙소에서 출발하는 코스 초안을 영업시간과 이동 시간까지 계산해 드려요. 장소를 바꾸고 사장님 한마디를 붙여 공개하면, QR로 들어온 손님에게 이 코스가 먼저 보입니다.",
+hcName:"코스 이름",hcIntro:"손님에게 보일 한 줄 소개",hcAutoLabel:"나우로로 초안 만들기",hcAuto:"나우로 추천으로 채우기",hcAdd:"장소 추가",hcNotePh:"손님에게 전할 팁 (예: 앉기 좋은 자리, 꼭 먹어볼 메뉴)",hcPublic:"손님 화면에 공개",hcSave:"저장",hcNew:"새 코스",hcSaved:"저장했어요. QR 손님 화면에 바로 반영돼요 (시안).",hcTotal:"숙소에서 출발해 총 약 {d}",hcClosed:"{p}은(는) 예정 시각에 영업하지 않아요.",hcOk:"예정 시각에 모든 장소가 영업 중이에요.",hcEmpty:"장소를 추가하거나 나우로 추천으로 채우세요.",hcDraft:"비공개",hcLive:"공개 중",
 navLogin:"파트너 로그인",loginEyebrow:"파트너",loginTitle:"파트너 로그인",loginLede:"나우로와 함께하는 숙소·상점 전용입니다.",roleStay:"숙소",roleShop:"상점·식당",email:"이메일",password:"비밀번호",signIn:"로그인",demoIn:"데모 계정으로 보기",notPartner:"아직 파트너가 아니신가요?",applyLink:"가입 문의하기",protoAuth:"시안: 실제 인증은 하지 않아요. 아무 이메일·비밀번호나 넣으면 데모가 열립니다.",logout:"로그아웃",
 appStayEyebrow:"숙소 파트너",appShopEyebrow:"상점 파트너",kScans:"이번 주 스캔",kCourses:"만들어진 코스",kTopLang:"손님 1위 언어",kWeek:"전주 대비",kViews:"코스 노출",kDirections:"길찾기 클릭",kCoupons:"쿠폰 사용",kRating:"코스 저장",
 myQr:"우리 숙소 객실 QR",myQrText:"객실 카드에 인쇄하세요. 손님은 숙소에서 출발하는 코스를 받습니다.",shopInfo:"가게 정보",shopName:"가게 이름",category:"업종",iFood:"음식",cafe:"카페",souvenir:"기념품",hours:"영업시간",saveInfo:"저장",savedInfo:"이 화면에만 저장했어요 (시안)",couponsTitle:"여행객에게 보이는 쿠폰",couponAdd:"추가",couponPh:"예: 나우로 코스 손님 음료 무료",on:"켜짐",off:"꺼짐",
@@ -932,7 +995,10 @@ function openText(st){ if(st.why==="day") return t("closedDay"); if(!st.ok) retu
 function intLabel(p){const m=p.tags.filter(x=>S.interests.has(x));return m.length?t("matches",{i:m.map(x=>t("i"+x)).join(", ")}):"";}
 function renderCourse(){
   const st=startPoint(), L=legs();
-  $("#course-title").textContent=t("courseTitle",{n:S.course.length,from:nm(st)});
+  const hc=S.activeHost?S.hostCourses.find(c=>c.id===S.activeHost):null;
+  $("#course-title").textContent=hc?(lang==="ko"?hc.ko:hc.en):t("courseTitle",{n:S.course.length,from:nm(st)});
+  $("#course-hint").textContent=hc?(lang==="ko"?hc.introKo:hc.introEn)+" "+t("hostHint"):t("courseHint");
+  renderHostCourses();
   const pct=Math.min(100,Math.round(L.total/S.budget*100)), over=L.total-S.budget;
   $("#summary").innerHTML=`<span class="big">${fmtDur(L.total)}</span><span class="muted">${t("total")} ${t("ofBudget",{b:t("t"+S.budget)})}</span>
    <div class="meter ${over>5?"over":""}"><i style="width:${pct}%"></i></div>${over>5?`<p class="warn" style="margin:0">${esc(t("overBudget",{m:over}))}</p>`:""}`;
@@ -945,6 +1011,7 @@ function renderCourse(){
     <li class="stop"><span class="n">${i+1}</span><div style="min-width:0">
       <div class="name">${esc(nm(p))}</div><div class="ko">${lang==="ko"?esc(p.en):esc(p.ko)}</div>
       <p class="why"><span class="${status.ok?"open":"closed"}">${esc(openText(status))}</span> · ${esc(t("stayFor",{m:p.stay}))}${intLabel(p)?" · "+esc(intLabel(p)):""}</p>
+      ${hc&&hc.notes[p.id]?`<p class="host-note">🏠 <b>${t("hostSays")}</b> · ${esc(hc.notes[p.id])}</p>`:""}
       <div class="tools"><a class="btn btn-quiet btn-sm" href="${kakaoTo(p)}" target="_blank" rel="noopener">${t("kakao")} ↗</a>
       <a class="btn btn-quiet btn-sm" href="${naver(p)}" target="_blank" rel="noopener">${t("naver")} ↗</a>
       <button type="button" class="btn btn-quiet btn-sm" data-taxi="${p.id}">🚕 ${t("taxiCard")}</button></div>
@@ -1027,7 +1094,19 @@ function renderDynamic(){renderStart();renderRightNow();renderCourse();renderNea
 function toast(msg){const el=$("#toast");el.textContent=msg;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,2200);}
 
 /* ---------- events ---------- */
-function replan(){suggest();renderDynamic();}
+function hostList(){return (S.startMode==="stay"&&S.stay&&S.stay.id===STAY_DEMO.id)?S.hostCourses.filter(c=>c.public&&c.ids.length):[];}
+function replan(fromStart){suggest();S.activeHost=null;
+  if(fromStart){const h=hostList()[0];if(h){S.course=h.ids.slice();S.activeHost=h.id;}}
+  renderDynamic();}
+function renderHostCourses(){
+  const el=$("#host-courses"), list=hostList();
+  el.hidden=!list.length; if(!list.length) return;
+  const st=startPoint();
+  el.innerHTML=`<div class="host-head"><span class="qr-ico">QR</span><h3>${esc(t("hostPicks",{stay:lang==="ko"?S.stay.ko:S.stay.en}))}</h3></div><div class="host-cards">`+
+   list.map(c=>`<button type="button" class="host-card" data-host="${c.id}" aria-pressed="${S.activeHost===c.id}"><span class="eyebrow muted" style="font-size:11px">${t("hostBy")}</span><strong>${esc(lang==="ko"?c.ko:c.en)}</strong><span class="meta">${esc(lang==="ko"?c.introKo:c.introEn)}</span><span class="meta num">${t("stopsN",{n:c.ids.length})} · ${fmtDur(courseTime(st,c.ids))}</span></button>`).join("")+
+   `<button type="button" class="host-card auto" data-host="auto" aria-pressed="${!S.activeHost}"><span class="eyebrow muted" style="font-size:11px">NOWRO</span><strong>${t("autoPick")}</strong><span class="meta">${t("autoMeta")}</span></button></div>`;
+}
+function courseTime(st,ids){let cur=st,tot=0;for(const id of ids){const p=byId(id);tot+=travel(cur,p).min+p.stay;cur=p;}return tot;}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-lang]"); if(!b) return;
   if(b.dataset.lang){lang=b.dataset.lang;try{localStorage.setItem("nowro-lang",lang);}catch(_){}renderStatic();renderDynamic();return;}
@@ -1045,7 +1124,7 @@ document.addEventListener("click",e=>{
       }catch(_){fail();}
       replan(); return;
     }
-    S.startMode=m; replan(); return;
+    S.startMode=m; replan(true); return;
   }
   if(b.dataset.time){S.budget=+b.dataset.time;document.querySelectorAll("[data-time]").forEach(x=>x.setAttribute("aria-pressed",x===b));replan();return;}
   if(b.dataset.int){const i=b.dataset.int;S.interests.has(i)?S.interests.delete(i):S.interests.add(i);b.setAttribute("aria-pressed",S.interests.has(i));replan();return;}
@@ -1058,7 +1137,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.load){let list=[];try{list=JSON.parse(localStorage.getItem("nowro-saved")||"[]");}catch(_){}const c=list[+b.dataset.load];if(c){S.course=c.ids.filter(byId);renderDynamic();}return;}
   switch(b.id){
     case "btn-optimize":optimize();renderDynamic();break;
-    case "btn-reset":S.course=S.suggested.slice();renderDynamic();break;
+    case "btn-reset":S.course=S.suggested.slice();S.activeHost=null;renderDynamic();break;
     case "btn-save":{let list=[];try{list=JSON.parse(localStorage.getItem("nowro-saved")||"[]");}catch(_){}
       list.push({ids:S.course.slice(),label:nm(startPoint())+" → "+S.course.map(id=>nm(byId(id))).join(" → ")});
       try{localStorage.setItem("nowro-saved",JSON.stringify(list.slice(-10)));}catch(_){}
@@ -1070,7 +1149,7 @@ document.addEventListener("click",e=>{
       break;
     case "btn-preview":{const a=AREAS.find(x=>x.id===S.qr.area);
       S.stay={id:slug(S.qr.name),en:S.qr.name,ko:S.qr.name,lat:a.lat+0.0012,lng:a.lng-0.0015,area:a.id,sample:false};
-      S.startMode="stay";replan();go("trip");break;}
+      S.startMode="stay";replan(true);go("trip");break;}
   }
 });
 function selectUrl(){const r=document.createRange();r.selectNodeContents($("#qr-url"));const s=getSelection();s.removeAllRanges();s.addRange(r);}
@@ -1086,6 +1165,45 @@ $("#contact-form").addEventListener("submit",e=>{e.preventDefault();
 function getSession(){try{return JSON.parse(sessionStorage.getItem("nowro-session")||"null");}catch(_){return S._session||null;}}
 function setSession(v){S._session=v;try{v?sessionStorage.setItem("nowro-session",JSON.stringify(v)):sessionStorage.removeItem("nowro-session");}catch(_){}}
 S.loginRole="stay";
+S.hcIdx=0;S.hcBudget=120;S.activeHost=null;
+S.hostCourses=[
+ {id:"sunset",en:"Sunset at Gwangalli",ko:"해 질 녘 광안리",introEn:"Our favorite evening: beach, bridge lights, then raw fish by the water.",introKo:"저희가 제일 좋아하는 저녁 코스예요. 해변, 다리 야경, 그리고 바닷가 회 한 접시.",
+  ids:["gwangalli-beach","millak","millak-market"],notes:{"gwangalli-beach":"Sit on the steps near exit 3 for the bridge view. / 3번 출구 쪽 계단이 다리 보기 제일 좋아요.","millak-market":"Ask for the mixed platter for two. / 2인 모둠회로 주문하세요."},public:true},
+ {id:"morning",en:"Morning coastal walk",ko:"아침 해안 산책",introEn:"Cliffs and sea before the crowds. Wear comfortable shoes.",introKo:"사람 많아지기 전에 걷는 해안 절벽길. 편한 신발 추천해요.",
+  ids:["igidae","oryukdo"],notes:{"igidae":"Bus 22 from the front of our building. / 숙소 앞에서 22번 버스."},public:true}];
+function autoFrom(st,budget){
+  const now=seoulNow(),max=budget<=60?2:budget<=120?3:budget<=240?4:6,out=[];let cur=st,used=0;
+  while(out.length<max){let best=null,bs=-1e9;
+    for(const p of P){if(out.includes(p.id))continue;const tr=travel(cur,p);if(used+tr.min+p.stay>budget)continue;if(!openAt(p,now.min+used+tr.min,now.day).ok)continue;
+      const sc=10-tr.min*0.4;if(sc>bs){bs=sc;best={p,tr};}}
+    if(!best)break;out.push(best.p.id);used+=best.tr.min+best.p.stay;cur=best.p;}
+  return out;}
+function renderHostEditor(){
+  const c=S.hostCourses[S.hcIdx]; if(!c) return;
+  const st=STAY_DEMO, now=seoulNow();
+  $("#hc-tabs").innerHTML=S.hostCourses.map((x,i)=>`<button type="button" class="chip" data-hc-tab="${i}" aria-pressed="${i===S.hcIdx}">${esc(lang==="ko"?x.ko:x.en)} · ${x.public?t("hcLive"):t("hcDraft")}</button>`).join("");
+  $("#hc-name").value=lang==="ko"?c.ko:c.en; $("#hc-intro").value=lang==="ko"?c.introKo:c.introEn;
+  $("#hc-budget").innerHTML=TIMES.map(m=>`<button type="button" class="chip lime" data-hc-budget="${m}" aria-pressed="${S.hcBudget===m}">${t("t"+m)}</button>`).join("");
+  let cur=st,tm=0,h="",closed=[];
+  c.ids.forEach((id,i)=>{const p=byId(id),tr=travel(cur,p);tm+=tr.min;if(!openAt(p,now.min+tm,now.day).ok)closed.push(nm(p));
+    h+=`<li class="hc-leg num">${tr.mode==="walk"?"🚶 "+t("walk"):"🚇 "+t("transit")} ${tr.min}${t("min")} · ${tr.km.toFixed(1)} km</li>
+    <li class="hc-stop"><span class="n">${i+1}</span><div style="min-width:0"><strong>${esc(nm(p))}</strong> <span class="muted" style="font-size:13px">${esc(lang==="ko"?p.en:p.ko)}</span>
+    <input type="text" data-hc-note="${id}" maxlength="120" placeholder="${esc(t("hcNotePh"))}" value="${esc(c.notes[id]||"")}"></div>
+    <div class="acts"><button type="button" class="x" data-hc-up="${id}" aria-label="Move up">↑</button><button type="button" class="x" data-hc-del="${id}" aria-label="Remove">×</button></div></li>`;
+    tm+=p.stay;cur=p;});
+  $("#hc-stops").innerHTML=h||`<li class="empty">${esc(t("hcEmpty"))}</li>`;
+  const near=P.filter(p=>!c.ids.includes(p.id)).map(p=>({p,d:hav(st,p)})).sort((a,b)=>a.d-b.d).slice(0,14);
+  $("#hc-add-select").innerHTML=near.map(({p,d})=>`<option value="${p.id}">${esc(nm(p))} · ${d.toFixed(1)} km</option>`).join("");
+  $("#hc-check").innerHTML=c.ids.length?`<span class="num"><b>${esc(t("hcTotal",{d:fmtDur(tm)}))}</b></span>`+(closed.length?closed.map(n=>`<span class="closed">${esc(t("hcClosed",{p:n}))}</span>`).join(""):`<span class="open">${esc(t("hcOk"))}</span>`):"";
+  $("#hc-public").checked=!!c.public;
+}
+document.addEventListener("input",e=>{
+  const c=S.hostCourses[S.hcIdx]; if(!c) return;
+  if(e.target.dataset.hcNote) c.notes[e.target.dataset.hcNote]=e.target.value;
+  else if(e.target.id==="hc-name"){c[lang==="ko"?"ko":"en"]=e.target.value;}
+  else if(e.target.id==="hc-intro"){c[lang==="ko"?"introKo":"introEn"]=e.target.value;}
+});
+document.addEventListener("change",e=>{if(e.target.id==="hc-public"){S.hostCourses[S.hcIdx].public=e.target.checked;renderHostEditor();}});
 S.coupons=[{text:"10% off fish cakes for NOWRO guests / 나우로 손님 어묵 10% 할인",on:true},{text:"Free cup of broth / 어묵 국물 한 컵 무료",on:false}];
 S.inquiries=[{name:"김○○",stay:"해운대 바다뷰 게스트하우스",rooms:12,when:"11/28"},{name:"Lee",stay:"Seomyeon Hostel 24",rooms:20,when:"11/27"}];
 S.partners=[
@@ -1108,6 +1226,7 @@ function renderApp(){
   $("#app-kpis").innerHTML=k.map(([v,l,d])=>`<div class="kpi"><span class="l">${esc(l)}</span><span class="v">${esc(v)}</span><span class="d">${esc(d)}</span></div>`).join("");
   if(stay){
     renderReport("app-");
+    renderHostEditor();
     const box=$("#app-qr");box.innerHTML="";
     const url="https://nowro-home-v2-preview.calmgrou.chatgpt.site/?stay=ocean-breeze&area=gwangalli";
     if(window.QRCode){try{new QRCode(box,{text:url,width:160,height:160,colorDark:"#10202F",colorLight:"#ffffff"});}catch(_){box.textContent="QR";}}else box.textContent="QR";
@@ -1135,7 +1254,16 @@ document.addEventListener("click",e=>{
   else if(b.dataset.approve){S.partners[+b.dataset.approve].ok=true;renderAdmin();toast("승인했어요");}
   else if(b.dataset.pause){S.partners[+b.dataset.pause].ok=false;renderAdmin();}
   else if(b.id==="btn-sync"){S.lastSync=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());renderAdmin();toast("동기화 요청을 보냈어요 (시안)");}
-  else if(b.id==="btn-app-preview"){S.stay={...STAY_DEMO};S.startMode="stay";replan();go("trip");}
+  else if(b.id==="btn-app-preview"||b.id==="hc-preview"||b.id==="btn-qr-demo"){S.stay={...STAY_DEMO};S.startMode="stay";replan(true);go("trip");}
+  else if(b.dataset.host){const id=b.dataset.host;if(id==="auto"){S.course=S.suggested.slice();S.activeHost=null;}else{const c=S.hostCourses.find(x=>x.id===id);S.course=c.ids.slice();S.activeHost=id;}renderDynamic();}
+  else if(b.dataset.hcTab!==undefined){S.hcIdx=+b.dataset.hcTab;renderHostEditor();}
+  else if(b.dataset.hcBudget){S.hcBudget=+b.dataset.hcBudget;renderHostEditor();}
+  else if(b.id==="hc-auto"){const c=S.hostCourses[S.hcIdx];c.ids=autoFrom(STAY_DEMO,S.hcBudget);renderHostEditor();}
+  else if(b.id==="hc-add"){const c=S.hostCourses[S.hcIdx],v=$("#hc-add-select").value;if(v&&!c.ids.includes(v)){c.ids.push(v);renderHostEditor();}}
+  else if(b.dataset.hcDel){const c=S.hostCourses[S.hcIdx];c.ids=c.ids.filter(x=>x!==b.dataset.hcDel);renderHostEditor();}
+  else if(b.dataset.hcUp){const c=S.hostCourses[S.hcIdx],i=c.ids.indexOf(b.dataset.hcUp);if(i>0){[c.ids[i-1],c.ids[i]]=[c.ids[i],c.ids[i-1]];renderHostEditor();}}
+  else if(b.id==="hc-new"){S.hostCourses.push({id:"c"+Date.now(),en:"New course",ko:"새 코스",introEn:"",introKo:"",ids:[],notes:{},public:false});S.hcIdx=S.hostCourses.length-1;renderHostEditor();}
+  else if(b.id==="hc-save"){toast(t("hcSaved"));renderHostEditor();}
 });
 $("#login-form").addEventListener("submit",e=>{e.preventDefault();const em=$("#login-email").value.trim();
   setSession({role:S.loginRole,name:S.loginRole==="stay"?(lang==="ko"?"오션브리즈 게스트하우스":"Ocean Breeze Guesthouse"):"민락 할매 어묵",email:em});
