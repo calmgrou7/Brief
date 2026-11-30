@@ -1,0 +1,747 @@
+<title>NOWRO Busan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one working column — start point → plan → editable course + nearby list → events → guides → stays QR. Planner sits in the hero so it is above the fold on a phone. */
+:root{
+  --bg:#F5F7F1; --surface:#FFFFFF; --surface-2:#EEF2E6; --ink:#10202F; --muted:#56626D; --line:#DCE2D3;
+  --accent:#C8F03C; --accent-ink:#1A300A; --accent-soft:#EAF7C4;
+  --sea:#0D2742; --sea-2:#1D4E74; --dusk:#E8956A; --on-sea:#F2F6F9;
+  --open:#23784A; --closed:#B0452F; --route:#1D4E74; --pin:#10202F;
+  --font-display:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-data:"Space Grotesk","Noto Sans KR",ui-monospace,system-ui,sans-serif;
+  --r:14px; --r-sm:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1520; --surface:#12202D; --surface-2:#182A39; --ink:#E9F0F4; --muted:#9AA9B5; --line:#24384A;
+  --accent:#C8F03C; --accent-ink:#12220A; --accent-soft:#2A3A16;
+  --sea:#081A2C; --sea-2:#123A5A; --dusk:#C9764F; --on-sea:#F2F6F9;
+  --open:#62D394; --closed:#F08D78; --route:#8CC4EE; --pin:#E9F0F4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1520; --surface:#12202D; --surface-2:#182A39; --ink:#E9F0F4; --muted:#9AA9B5; --line:#24384A;
+  --accent:#C8F03C; --accent-ink:#12220A; --accent-soft:#2A3A16;
+  --sea:#081A2C; --sea-2:#123A5A; --dusk:#C9764F; --on-sea:#F2F6F9;
+  --open:#62D394; --closed:#F08D78; --route:#8CC4EE; --pin:#E9F0F4; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:clamp(22px,3.2vw,30px);font-weight:900;letter-spacing:-.01em}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.num{font-family:var(--font-data);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--font-data);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.muted{color:var(--muted)}
+.sample{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line);vertical-align:middle;letter-spacing:.02em}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-weight:900;font-family:var(--font-data)}
+.logo b{font-family:var(--font-data);font-weight:700;font-size:19px;letter-spacing:.02em}
+.logo small{display:block;font-size:10px;color:var(--muted);font-family:var(--font-data);letter-spacing:.08em;margin-top:-3px}
+nav.links{display:flex;gap:18px;margin-left:12px}
+nav.links a{text-decoration:none;font-weight:500;font-size:14px;color:var(--muted)}
+nav.links a:hover{color:var(--ink)}
+.top-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.city{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+@media (max-width:820px){nav.links,.city{display:none}}
+
+/* hero + planner */
+.hero{background:linear-gradient(180deg,var(--sea) 0%,var(--sea-2) 62%,var(--dusk) 140%);color:var(--on-sea);position:relative;overflow:hidden}
+.hero .wrap{position:relative;padding-block:36px 28px}
+.bridge{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px;opacity:.35;pointer-events:none}
+.hero .eyebrow{color:var(--accent)}
+.hero h1{font-size:clamp(32px,6vw,56px);font-weight:900;letter-spacing:-.02em;margin-top:8px}
+.hero .lede{margin-top:10px;max-width:560px;color:#D6E2EC;font-size:16px}
+.planner{margin-top:24px;background:var(--surface);color:var(--ink);border-radius:18px;padding:20px;display:grid;gap:18px;position:relative;z-index:1;box-shadow:0 18px 50px -20px rgba(0,0,0,.45)}
+.qr-banner{display:flex;gap:12px;align-items:center;background:var(--accent-soft);border-radius:var(--r-sm);padding:10px 12px;font-size:14px}
+.qr-banner .qr-ico{flex:none;width:34px;height:34px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:900}
+.qr-banner p{min-width:0}
+.field-label{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s,background .15s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip.lime[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.plan-grid{display:grid;grid-template-columns:1.2fr 1fr 1.3fr;gap:18px}
+@media (max-width:860px){.plan-grid{grid-template-columns:1fr}}
+.area-select{margin-top:10px;width:100%;padding:10px 12px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--surface)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.warn{font-size:13px;color:var(--closed);margin-top:8px}
+.clock{font-size:12px;color:var(--muted)}
+
+/* right now */
+.rightnow{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--ink);color:var(--surface);border-radius:var(--r);padding:16px 18px;margin-top:24px}
+.rightnow .badge{font-family:var(--font-data);font-weight:700;font-size:12px;letter-spacing:.1em;background:var(--accent);color:var(--accent-ink);padding:6px 10px;border-radius:8px;white-space:nowrap}
+.rightnow h3{font-size:18px}
+.rightnow p{font-size:13px;opacity:.8}
+.rightnow .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:640px){.rightnow{grid-template-columns:1fr}.rightnow .acts{justify-content:flex-start}}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-lime{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:transparent;border:1.5px solid currentColor}
+.btn-quiet{background:var(--surface-2);color:var(--ink)}
+.btn-sm{padding:6px 11px;font-size:13px;border-radius:8px}
+
+/* course */
+section.block{padding-block:40px 8px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.course{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px}
+@media (max-width:900px){.course{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.map-wrap{position:sticky;top:76px;align-self:start}
+@media (max-width:900px){.map-wrap{position:static}}
+svg.map{width:100%;height:auto;display:block;border-radius:var(--r-sm);background:var(--surface-2)}
+.map-cap{font-size:12px;color:var(--muted);margin-top:8px}
+.summary{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.summary .big{font-family:var(--font-data);font-size:28px;font-weight:700}
+.meter{flex-basis:100%;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.meter.over i{background:var(--closed)}
+ol.stops{list-style:none;margin:0;padding:0}
+.leg{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);padding:8px 0 8px 15px;border-left:2px dashed var(--line);margin-left:15px}
+.leg b{color:var(--ink);font-family:var(--font-data);font-variant-numeric:tabular-nums}
+.stop{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:start;padding:6px 0}
+.stop .n{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-family:var(--font-data);font-weight:700}
+.stop.start .n{background:var(--accent);color:var(--accent-ink);border-radius:9px}
+.stop .name{font-weight:700;font-size:16px}
+.stop .ko{font-size:13px;color:var(--muted)}
+.stop .why{font-size:13px;margin-top:4px}
+.stop .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.open{color:var(--open);font-weight:700}
+.closed{color:var(--closed);font-weight:700}
+.x{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:16px;line-height:1}
+.x:hover{color:var(--closed);border-color:var(--closed)}
+.course-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+
+/* nearby */
+.near-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.near{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.place{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:8px;grid-template-rows:auto 1fr auto;min-width:0}
+.place .thumb{height:70px;border-radius:var(--r-sm);display:flex;align-items:flex-end;padding:8px;font-size:11px;font-weight:700;color:#fff;letter-spacing:.04em}
+.t-ocean{background:linear-gradient(135deg,#1D5C8C,#58A7C9)}
+.t-food{background:linear-gradient(135deg,#B2512F,#E59A55)}
+.t-culture{background:linear-gradient(135deg,#5B4A8B,#B58BC2)}
+.t-night{background:linear-gradient(135deg,#101B3A,#3F4E8F)}
+.place .meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted)}
+.place .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.added{font-size:13px;font-weight:700;color:var(--open)}
+.more{margin-top:14px}
+
+/* events & guides */
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.event{border-top:3px solid var(--ink);padding:12px 2px 0;display:grid;gap:4px}
+.event .when{font-family:var(--font-data);font-size:13px;font-weight:700}
+.guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.guides{grid-template-columns:1fr}}
+.guide{border-radius:var(--r);overflow:hidden;background:var(--surface);border:1px solid var(--line);display:grid}
+.guide .art{height:110px;position:relative}
+.guide .art span{position:absolute;left:12px;bottom:10px;color:#fff;font-family:var(--font-data);font-weight:700;letter-spacing:.08em;font-size:12px}
+.guide .body{padding:14px;display:grid;gap:8px}
+
+/* stays QR */
+.stays{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;background:var(--ink);color:var(--surface);border-radius:20px;padding:24px}
+@media (max-width:820px){.stays{grid-template-columns:1fr}}
+.stays h2{color:var(--surface)}
+.stays ul{margin:14px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14px;opacity:.9}
+.qr-form{display:grid;gap:10px;margin-top:18px}
+.qr-form input,.qr-form select{width:100%;padding:10px 12px;border-radius:var(--r-sm);border:1px solid #3A4B5C;background:#0E1A26;color:#F2F6F9}
+.qr-out{background:var(--surface);color:var(--ink);border-radius:var(--r);padding:18px;display:grid;gap:10px;justify-items:center;align-content:start;text-align:center}
+.qr-box{background:#fff;padding:10px;border-radius:10px;width:180px;height:180px;display:grid;place-items:center}
+.qr-url{font-family:var(--font-data);font-size:12px;word-break:break-all;color:var(--muted);max-width:100%}
+
+footer{padding-block:40px;color:var(--muted);font-size:13px}
+footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:20px}
+
+/* taxi card + toast */
+.overlay{position:fixed;inset:0;background:rgba(5,12,20,.6);display:grid;place-items:center;z-index:50;padding:20px}
+.taxi{background:var(--surface);color:var(--ink);border-radius:20px;padding:26px;max-width:440px;width:100%;text-align:center;display:grid;gap:12px}
+.taxi .ko-big{font-size:clamp(28px,8vw,40px);font-weight:900;line-height:1.2}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60}
+@media (prefers-reduced-motion:no-preference){.place,.stop{animation:fade .25s ease both}@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#plan"><span class="logo-mark">N</span><span><b>NOWRO</b><small>YOUR KOREA. RIGHT NOW.</small></span></a>
+    <nav class="links" aria-label="Main">
+      <a href="#plan" data-t="navPlan"></a>
+      <a href="#events" data-t="navEvents"></a>
+      <a href="#guides" data-t="navGuides"></a>
+      <a href="#stays" data-t="navStays"></a>
+    </nav>
+    <div class="top-right">
+      <span class="city">📍 <span data-t="city"></span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="lang-en" data-lang="en">EN</button>
+        <button type="button" id="lang-ko" data-lang="ko">한국어</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="plan">
+  <svg class="bridge" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 96 H1200" stroke="#fff" stroke-width="2" fill="none"/>
+    <path d="M300 96 V30 M330 96 V30 M840 96 V30 M870 96 V30" stroke="#fff" stroke-width="3" fill="none"/>
+    <path d="M0 92 Q160 90 315 32 Q585 100 855 32 Q1010 90 1200 92" stroke="#C8F03C" stroke-width="2" fill="none"/>
+    <path d="M0 110 H1200" stroke="#fff" stroke-width="1" opacity=".4"/>
+  </svg>
+  <div class="wrap">
+    <p class="eyebrow">Your Korea. Right now.</p>
+    <h1 data-t="heroTitle"></h1>
+    <p class="lede" data-t="heroLede"></p>
+
+    <div class="planner" aria-label="Trip planner">
+      <div class="qr-banner" id="qr-banner">
+        <span class="qr-ico">QR</span>
+        <p id="qr-banner-text"></p>
+      </div>
+      <div class="plan-grid">
+        <div>
+          <div class="field-label"><span data-t="startFrom"></span><span class="clock num" id="clock"></span></div>
+          <div class="seg" role="group">
+            <button type="button" class="chip" id="start-stay" data-start="stay"></button>
+            <button type="button" class="chip" id="start-gps" data-start="gps"></button>
+            <button type="button" class="chip" id="start-area" data-start="area"></button>
+          </div>
+          <select class="area-select" id="area-select" aria-label="Area"></select>
+          <p class="warn" id="gps-warn" hidden></p>
+          <p class="note" data-t="privacy"></p>
+        </div>
+        <div>
+          <div class="field-label" data-t="howLong"></div>
+          <div class="seg" role="group" id="time-chips"></div>
+        </div>
+        <div>
+          <div class="field-label"><span data-t="interests"></span><span class="muted" style="font-weight:400" data-t="pickAny"></span></div>
+          <div class="seg" role="group" id="interest-chips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rightnow" id="rightnow" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="block" id="course">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow muted" data-t="yourCourse"></p>
+        <h2 id="course-title"></h2>
+      </div>
+      <p class="muted" style="max-width:420px;font-size:14px" data-t="courseHint"></p>
+    </div>
+    <div class="course">
+      <div class="map-wrap panel">
+        <svg class="map" id="map" viewBox="0 0 400 280" role="img" aria-label="Course map"></svg>
+        <p class="map-cap" data-t="mapCap"></p>
+      </div>
+      <div class="panel">
+        <div class="summary" id="summary"></div>
+        <ol class="stops" id="stops"></ol>
+        <div class="course-acts">
+          <button type="button" class="btn btn-quiet" id="btn-optimize" data-t="optimize"></button>
+          <button type="button" class="btn btn-quiet" id="btn-reset" data-t="reset"></button>
+          <button type="button" class="btn btn-lime" id="btn-save" data-t="save"></button>
+          <span class="muted" style="align-self:center;font-size:13px" id="saved-count"></span>
+        </div>
+        <div id="saved-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="nearby">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow muted" data-t="nearbyEyebrow"></p>
+        <h2 data-t="nearbyTitle"></h2>
+      </div>
+    </div>
+    <div class="near-filter" id="near-filter" role="group"></div>
+    <div class="near" id="near"></div>
+    <div class="more"><button type="button" class="btn btn-quiet" id="btn-more"></button></div>
+  </div>
+</section>
+
+<section class="block" id="events">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow muted" data-t="eventsEyebrow"></p>
+        <h2><span data-t="eventsTitle"></span> <span class="sample" data-t="sampleTag"></span></h2>
+      </div>
+    </div>
+    <div class="events" id="event-list"></div>
+  </div>
+</section>
+
+<section class="block" id="guides">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow muted" data-t="guidesEyebrow"></p><h2 data-t="guidesTitle"></h2></div></div>
+    <div class="guides" id="guide-list"></div>
+  </div>
+</section>
+
+<section class="block" id="stays">
+  <div class="wrap">
+    <div class="stays">
+      <div>
+        <p class="eyebrow" style="color:var(--accent)" data-t="staysEyebrow"></p>
+        <h2 style="margin-top:6px" data-t="staysTitle"></h2>
+        <ul id="stays-points"></ul>
+        <form class="qr-form" id="qr-form">
+          <label for="stay-name" class="field-label" style="margin:0" data-t="stayName"></label>
+          <input id="stay-name" type="text" maxlength="40" value="">
+          <label for="stay-area" class="field-label" style="margin:0" data-t="stayArea"></label>
+          <select id="stay-area"></select>
+          <button type="submit" class="btn btn-lime" style="justify-self:start" data-t="makeQr"></button>
+        </form>
+      </div>
+      <div class="qr-out">
+        <div class="qr-box" id="qr-box"></div>
+        <strong id="qr-title"></strong>
+        <p class="qr-url" id="qr-url"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+          <button type="button" class="btn btn-quiet btn-sm" id="btn-copy" data-t="copyLink"></button>
+          <button type="button" class="btn btn-lime btn-sm" id="btn-preview" data-t="previewGuest"></button>
+        </div>
+        <p class="note" data-t="qrSave"></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong style="color:var(--ink)">NOWRO KOREA</strong>
+    <p data-t="footer1"></p>
+    <p data-t="footer2"></p>
+  </div>
+</footer>
+
+<div class="overlay" id="taxi" hidden>
+  <div class="taxi" role="dialog" aria-modal="true" aria-labelledby="taxi-name">
+    <p class="muted" data-t="taxiLead"></p>
+    <p class="ko-big" id="taxi-name"></p>
+    <p id="taxi-en" class="muted"></p>
+    <p style="font-weight:700">기사님, 이곳으로 가주세요. 감사합니다!</p>
+    <button type="button" class="btn btn-lime" id="taxi-close" style="justify-self:center" data-t="close"></button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- copy ---------- */
+const T={
+en:{navPlan:"Plan",navEvents:"Events",navGuides:"Neighborhoods",navStays:"For stays",city:"Busan, Korea",
+heroTitle:"Busan by the sea, starting right where you are.",heroLede:"Tell us where you start and how much time you have. We build a walkable course, show travel time between stops, and hand you off to Korean maps.",
+startFrom:"Start from",stay:"My stay (QR)",gps:"Near me",area:"Choose area",privacy:"Your location stays on this screen. It is never sent to a server.",
+gpsWarn:"Location isn't available in this preview. Pick your area instead.",howLong:"How much time do you have?",interests:"What do you want to see?",pickAny:"pick any",
+t60:"1 hour",t120:"2 hours",t240:"Half day",t480:"Full day",
+iocean:"Sea & trails",ifood:"Food & markets",iculture:"Culture & alleys",inight:"Night views",
+qrScanned:"You scanned the QR at <b>{stay}</b>. Your course starts from there.",qrNone:"Staying at a partner guesthouse? Scan the QR in your room and your stay becomes the start point.",
+rnBadge:"RIGHT NOW",rnLead:"Closest good pick from {from}",rnNone:"Nothing open within 20 minutes right now. Try a longer time or another area.",
+go:"Directions",addCourse:"Add to course",inCourse:"In your course",
+yourCourse:"Your course",courseTitle:"{n} stops from {from}",courseHint:"This course was picked for you. Remove what you don't like and add places from the nearby list below.",
+mapCap:"Schematic map, not to street scale. Use Naver or Kakao Map for turn-by-turn directions.",
+total:"total",ofBudget:"of your {b}",overBudget:"About {m} min over your time. Remove a stop or choose a longer time.",
+walk:"Walk",transit:"Bus / subway",taxi:"or taxi",min:"min",stayFor:"Stay ~{m} min",
+openUntil:"Open until {h}",open24:"Open 24 hours",closedNow:"Closed at arrival",closedDay:"Closed today",
+matches:"Good for {i}",naver:"Naver Map",kakao:"Kakao Map",taxiCard:"Show taxi driver",
+optimize:"Shortest order",reset:"Back to suggestion",save:"Save course",saved:"Saved courses: {n}",savedToast:"Course saved on this device",load:"Open",
+emptyCourse:"No stops yet. Add places from the list below.",
+nearbyEyebrow:"Pick your own",nearbyTitle:"Nearby places, closest first",all:"All",showMore:"Show more",showLess:"Show less",
+fromStart:"from start",
+eventsEyebrow:"Coming up",eventsTitle:"Events worth planning around",sampleTag:"Sample",
+guidesEyebrow:"Neighborhood guides",guidesTitle:"Pick a neighborhood, then plan from there",planHere:"Plan from here",
+staysEyebrow:"For guesthouses & hotels",staysTitle:"Put one QR in your rooms. Your guests get a ready-made course.",
+sp1:"Guests skip the location prompt: the start point is your front door.",sp2:"Courses work in English and Korean, with Korean names for taxi drivers.",sp3:"You see how many guests scanned, by week.",
+stayName:"Stay name",stayArea:"Neighborhood",makeQr:"Make QR",copyLink:"Copy link",previewGuest:"Preview as a guest",copied:"Link copied",copyFail:"Copy failed. Select the link text instead.",
+qrSave:"To keep the QR, take a screenshot of this card.",qrFor:"QR for {stay}",
+taxiLead:"Show this screen to your taxi driver",close:"Close",
+footer1:"Design prototype. Places, hours and events are sample data; travel times are estimates from straight-line distance.",
+footer2:"Live version: places and events from Korea Tourism Organization TourAPI, travel times from a transit API."},
+ko:{navPlan:"코스 짜기",navEvents:"행사",navGuides:"동네 가이드",navStays:"숙소 파트너",city:"부산 · 대한민국",
+heroTitle:"바다를 따라, 지금 있는 곳에서 시작하는 부산.",heroLede:"출발지와 시간만 알려주세요. 걸어서 이어지는 코스를 만들고, 장소 사이 이동 시간과 길찾기까지 연결해 드려요.",
+startFrom:"출발 위치",stay:"내 숙소 (QR)",gps:"현재 위치",area:"동네 선택",privacy:"위치는 이 화면에서만 쓰고 서버로 보내지 않습니다.",
+gpsWarn:"이 미리보기에서는 위치를 쓸 수 없어요. 동네를 선택해 주세요.",howLong:"시간이 얼마나 있나요?",interests:"무엇을 보고 싶나요?",pickAny:"여러 개 선택",
+t60:"1시간",t120:"2시간",t240:"반나절",t480:"하루",
+iocean:"바다·산책",ifood:"음식·시장",iculture:"문화·골목",inight:"야경",
+qrScanned:"<b>{stay}</b>의 QR로 들어왔어요. 숙소에서 출발하는 코스예요.",qrNone:"제휴 숙소에 묵고 있다면 객실 QR을 스캔하세요. 숙소가 출발지가 됩니다.",
+rnBadge:"지금 바로",rnLead:"{from}에서 가장 가까운 추천",rnNone:"지금 20분 안에 갈 수 있는 열린 곳이 없어요. 시간이나 동네를 바꿔보세요.",
+go:"길찾기",addCourse:"코스에 추가",inCourse:"코스에 있음",
+yourCourse:"추천 코스",courseTitle:"{from}에서 출발하는 {n}곳",courseHint:"자동으로 고른 코스예요. 마음에 안 드는 곳은 빼고, 아래 근처 장소에서 원하는 곳을 더하세요.",
+mapCap:"위치 관계를 보여주는 약도예요. 실제 길찾기는 네이버·카카오맵을 이용하세요.",
+total:"총 소요",ofBudget:"/ {b}",overBudget:"선택한 시간보다 약 {m}분 넘어요. 장소를 빼거나 시간을 늘려보세요.",
+walk:"도보",transit:"버스·지하철",taxi:"택시",min:"분",stayFor:"머무는 시간 약 {m}분",
+openUntil:"{h}까지 영업",open24:"24시간 개방",closedNow:"도착 시 영업 종료",closedDay:"오늘 휴무",
+matches:"{i}에 맞아요",naver:"네이버지도",kakao:"카카오맵",taxiCard:"택시 기사님께 보여주기",
+optimize:"가까운 순서로",reset:"추천으로 되돌리기",save:"코스 저장",saved:"저장한 코스 {n}개",savedToast:"이 기기에 코스를 저장했어요",load:"열기",
+emptyCourse:"아직 장소가 없어요. 아래 목록에서 추가하세요.",
+nearbyEyebrow:"직접 고르기",nearbyTitle:"근처 장소, 가까운 순",all:"전체",showMore:"더 보기",showLess:"접기",
+fromStart:"출발지에서",
+eventsEyebrow:"다가오는 행사",eventsTitle:"코스에 넣어볼 만한 행사",sampleTag:"예시",
+guidesEyebrow:"동네 가이드",guidesTitle:"동네를 고르고, 거기서 코스를 짜보세요",planHere:"여기서 코스 짜기",
+staysEyebrow:"게스트하우스·호텔 사장님께",staysTitle:"객실에 QR 하나만 두세요. 손님은 숙소에서 출발하는 코스를 바로 받습니다.",
+sp1:"위치 허용 없이 숙소 문 앞이 출발지가 됩니다.",sp2:"영어·한국어 코스, 택시 기사용 한글 장소명까지 제공해요.",sp3:"주별로 몇 명이 스캔했는지 확인할 수 있어요.",
+stayName:"숙소 이름",stayArea:"동네",makeQr:"QR 만들기",copyLink:"링크 복사",previewGuest:"손님 화면 미리보기",copied:"링크를 복사했어요",copyFail:"복사하지 못했어요. 링크를 직접 선택해 주세요.",
+qrSave:"QR을 보관하려면 이 카드를 캡처하세요.",qrFor:"{stay} 전용 QR",
+taxiLead:"이 화면을 택시 기사님께 보여주세요",close:"닫기",
+footer1:"디자인 시안입니다. 장소·영업시간·행사는 예시 데이터이며, 이동 시간은 직선거리 기반 추정치예요.",
+footer2:"실서비스: 장소·행사는 한국관광공사 TourAPI, 이동 시간은 대중교통 API로 연결합니다."}
+};
+let lang="en";
+try{ lang=(localStorage.getItem("nowro-lang")||((navigator.language||"").toLowerCase().startsWith("ko")?"ko":"en")); }catch(e){ lang=(navigator.language||"").toLowerCase().startsWith("ko")?"ko":"en"; }
+const t=(k,v)=>{let s=(T[lang][k]??T.en[k]??k);if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- data (sample; live version from TourAPI) ---------- */
+const AREAS=[
+ {id:"gwangalli",en:"Gwangalli",ko:"광안리",lat:35.1532,lng:129.1187},
+ {id:"haeundae",en:"Haeundae",ko:"해운대",lat:35.1630,lng:129.1635},
+ {id:"seomyeon",en:"Seomyeon",ko:"서면",lat:35.1578,lng:129.0594},
+ {id:"nampo",en:"Nampo · Jagalchi",ko:"남포·자갈치",lat:35.0980,lng:129.0300},
+ {id:"yeongdo",en:"Yeongdo",ko:"영도",lat:35.0910,lng:129.0430},
+ {id:"station",en:"Busan Station",ko:"부산역",lat:35.1150,lng:129.0410}
+];
+const P=[
+ {id:"gwangalli-beach",en:"Gwangalli Beach",ko:"광안리해수욕장",lat:35.1532,lng:129.1187,tags:["ocean","night"],stay:40,o:0,c:24},
+ {id:"millak",en:"Millak Waterfront Park",ko:"민락수변공원",lat:35.1546,lng:129.1335,tags:["ocean","night"],stay:30,o:0,c:24},
+ {id:"millak-market",en:"Millak Raw Fish Market",ko:"민락회타운",lat:35.1555,lng:129.1290,tags:["food"],stay:50,o:10,c:23},
+ {id:"suyeong-park",en:"Suyeong Historic Park",ko:"수영사적공원",lat:35.1697,lng:129.1153,tags:["culture"],stay:30,o:6,c:20},
+ {id:"suyeong-river",en:"Suyeong River Walk",ko:"수영강 산책길",lat:35.1690,lng:129.1240,tags:["ocean","night"],stay:35,o:0,c:24},
+ {id:"igidae",en:"Igidae Coastal Trail",ko:"이기대 해안산책로",lat:35.1250,lng:129.1220,tags:["ocean"],stay:70,o:5,c:19},
+ {id:"oryukdo",en:"Oryukdo Skywalk",ko:"오륙도 스카이워크",lat:35.1005,lng:129.1240,tags:["ocean"],stay:30,o:9,c:18},
+ {id:"thebay",en:"The Bay 101",ko:"더베이101",lat:35.1565,lng:129.1520,tags:["night","food"],stay:45,o:11,c:24},
+ {id:"dongbaek",en:"Dongbaekseom Island Walk",ko:"동백섬",lat:35.1535,lng:129.1525,tags:["ocean"],stay:40,o:0,c:24},
+ {id:"haeundae-beach",en:"Haeundae Beach",ko:"해운대해수욕장",lat:35.1587,lng:129.1604,tags:["ocean","night"],stay:40,o:0,c:24},
+ {id:"haeundae-market",en:"Haeundae Traditional Market",ko:"해운대전통시장",lat:35.1625,lng:129.1610,tags:["food"],stay:40,o:9,c:22},
+ {id:"blueline",en:"Blueline Park Sky Capsule",ko:"해운대 블루라인파크",lat:35.1590,lng:129.1700,tags:["ocean"],stay:60,o:9,c:19},
+ {id:"yonggungsa",en:"Haedong Yonggungsa Temple",ko:"해동용궁사",lat:35.1883,lng:129.2233,tags:["culture","ocean"],stay:50,o:5,c:19},
+ {id:"jeonpo",en:"Jeonpo Cafe Street",ko:"전포카페거리",lat:35.1555,lng:129.0640,tags:["food","culture"],stay:50,o:10,c:22},
+ {id:"bujeon",en:"Bujeon Market",ko:"부전시장",lat:35.1610,lng:129.0605,tags:["food"],stay:40,o:7,c:19,closed:null},
+ {id:"choryang",en:"Choryang Ibagu-gil",ko:"초량이바구길",lat:35.1170,lng:129.0380,tags:["culture"],stay:50,o:9,c:18},
+ {id:"yongdusan",en:"Yongdusan Park & Busan Tower",ko:"용두산공원",lat:35.1006,lng:129.0326,tags:["culture","night"],stay:40,o:10,c:22},
+ {id:"gukje",en:"Gukje Market",ko:"국제시장",lat:35.1010,lng:129.0280,tags:["food","culture"],stay:45,o:9,c:19},
+ {id:"biff",en:"BIFF Square Street Food",ko:"BIFF광장",lat:35.0985,lng:129.0275,tags:["food","night"],stay:35,o:11,c:23},
+ {id:"jagalchi",en:"Jagalchi Fish Market",ko:"자갈치시장",lat:35.0966,lng:129.0306,tags:["food","ocean"],stay:50,o:6,c:22},
+ {id:"gamcheon",en:"Gamcheon Culture Village",ko:"감천문화마을",lat:35.0975,lng:129.0106,tags:["culture"],stay:60,o:9,c:18},
+ {id:"songdo",en:"Songdo Cable Car",ko:"송도해상케이블카",lat:35.0760,lng:129.0170,tags:["ocean","night"],stay:50,o:9,c:21},
+ {id:"huinnyeoul",en:"Huinnyeoul Culture Village",ko:"흰여울문화마을",lat:35.0785,lng:129.0445,tags:["culture","ocean"],stay:50,o:0,c:24},
+ {id:"namhang",en:"Namhang Market",ko:"남항시장",lat:35.0890,lng:129.0400,tags:["food"],stay:35,o:8,c:20},
+ {id:"maritime",en:"National Maritime Museum",ko:"국립해양박물관",lat:35.0784,lng:129.0800,tags:["culture"],stay:70,o:9,c:18,closed:1},
+ {id:"taejongdae",en:"Taejongdae Cliffs",ko:"태종대",lat:35.0530,lng:129.0870,tags:["ocean"],stay:80,o:4,c:24}
+];
+const STAY_DEMO={id:"ocean-breeze",en:"Ocean Breeze Guesthouse",ko:"오션브리즈 게스트하우스",lat:35.1545,lng:129.1172,area:"gwangalli",sample:true};
+const EVENTS=[
+ {en:"Gwangalli Drone Light Show",ko:"광안리 드론 라이트쇼",when:{en:"Every Sat · 20:00",ko:"매주 토 · 20:00"},area:"gwangalli",d:{en:"Hundreds of drones over Gwangan Bridge. Best seen from the beach.",ko:"광안대교 위 드론 수백 대. 해변에서 보는 게 가장 좋아요."}},
+ {en:"Haeundae Lighting Festival",ko:"해운대 빛축제",when:{en:"Dec – Feb · from 18:00",ko:"12월 – 2월 · 18:00부터"},area:"haeundae",d:{en:"Light tunnels along Haeundae Beach and Gunam-ro.",ko:"해운대 해변과 구남로를 잇는 빛 터널."}},
+ {en:"Jagalchi Night Food Stalls",ko:"자갈치 야시장 먹거리",when:{en:"Daily · 18:00 – 23:00",ko:"매일 · 18:00 – 23:00"},area:"nampo",d:{en:"Grilled eel and fish cakes by the harbor.",ko:"항구 옆 꼼장어구이와 어묵."}}
+];
+const GUIDES=[
+ {area:"gwangalli",tint:"linear-gradient(135deg,#123A5A,#3E7FA6 60%,#C8F03C 140%)",d:{en:"Beach, bridge views and the raw fish town. Best after sunset.",ko:"해변, 광안대교, 민락회타운. 해 질 무렵부터가 제일 좋아요."}},
+ {area:"yeongdo",tint:"linear-gradient(135deg,#1E3D4F,#6E9FAE 60%,#E8956A 140%)",d:{en:"Cliffside alleys above the sea and a fishing-town market.",ko:"바다 위 절벽 골목과 항구 마을 시장."}},
+ {area:"nampo",tint:"linear-gradient(135deg,#5B2A1E,#B2512F 60%,#E8B35A 140%)",d:{en:"Fish market, street food and the old downtown.",ko:"수산시장, 길거리 음식, 옛 도심."}}
+];
+const TIMES=[60,120,240,480];
+const INTERESTS=["ocean","food","culture","night"];
+
+/* ---------- state ---------- */
+const S={startMode:"stay",area:"gwangalli",stay:{...STAY_DEMO},budget:120,interests:new Set(["ocean"]),course:[],suggested:[],nearTag:"all",nearAll:false,qr:null};
+
+/* ---------- helpers ---------- */
+function seoulNow(){
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",weekday:"short",hourCycle:"h23"}).formatToParts(new Date());
+  const g=k=>parts.find(p=>p.type===k)?.value;
+  const days={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+  return {min:(+g("hour"))*60+(+g("minute")),day:days[g("weekday")]??0,label:g("hour")+":"+g("minute")};
+}
+function hav(a,b){const R=6371,r=Math.PI/180;const dLa=(b.lat-a.lat)*r,dLo=(b.lng-a.lng)*r;const x=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function travel(a,b){
+  const d=hav(a,b)*1.3;
+  if(d<=1.3) return {mode:"walk",min:Math.max(2,Math.round(d/4.5*60)),km:d};
+  return {mode:"transit",min:Math.round(9+d/19*60),taxi:Math.round(4+d/26*60),km:d};
+}
+function openAt(p,absMin,day){
+  if(p.closed===day) return {ok:false,why:"day"};
+  if(p.o===0&&p.c===24) return {ok:true,always:true};
+  const h=(absMin/60)%24;
+  return {ok:h>=p.o&&h<p.c-0.25,until:p.c};
+}
+const nm=p=>lang==="ko"?p.ko:p.en;
+const fmtH=h=>(h>=24?"24":String(h).padStart(2,"0"))+":00";
+const fmtDur=m=>{const h=Math.floor(m/60),mm=m%60;return lang==="ko"?(h?h+"시간 ":"")+(mm||!h?mm+"분":""):(h?h+"h ":"")+(mm||!h?mm+"m":"");};
+const byId=id=>P.find(p=>p.id===id);
+function startPoint(){
+  if(S.startMode==="stay") return {lat:S.stay.lat,lng:S.stay.lng,en:S.stay.en,ko:S.stay.ko};
+  const a=AREAS.find(x=>x.id===S.area)||AREAS[0];
+  return {lat:a.lat,lng:a.lng,en:a.en,ko:a.ko};
+}
+function matchCount(p){let n=0;for(const i of S.interests) if(p.tags.includes(i)) n++;return S.interests.size?n:1;}
+
+/* ---------- course building ---------- */
+function suggest(){
+  const now=seoulNow(), st=startPoint(), budget=S.budget;
+  const maxStops=budget<=60?2:budget<=120?3:budget<=240?4:6;
+  const chosen=[]; let cur=st, used=0;
+  while(chosen.length<maxStops){
+    let best=null,bestScore=-1e9;
+    for(const p of P){
+      if(chosen.includes(p.id)) continue;
+      const m=matchCount(p); if(m===0) continue;
+      const tr=travel(cur,p);
+      if(used+tr.min+p.stay>budget) continue;
+      const arr=now.min+used+tr.min;
+      if(!openAt(p,arr,now.day).ok) continue;
+      const nightBoost=p.tags.includes("night")&&((arr/60)%24)>=17?4:0;
+      const score=m*10+nightBoost-tr.min*0.4;
+      if(score>bestScore){bestScore=score;best={p,tr};}
+    }
+    if(!best) break;
+    chosen.push(best.p.id); used+=best.tr.min+best.p.stay; cur=best.p;
+  }
+  S.suggested=chosen.slice(); S.course=chosen.slice();
+}
+function legs(){
+  const now=seoulNow(); let cur=startPoint(), t=0; const out=[];
+  for(const id of S.course){
+    const p=byId(id); const tr=travel(cur,p); t+=tr.min;
+    const st=openAt(p,now.min+t,now.day);
+    out.push({p,tr,arrive:t,status:st}); t+=p.stay; cur=p;
+  }
+  return {items:out,total:t};
+}
+function optimize(){
+  let cur=startPoint(); const left=S.course.slice(); const out=[];
+  while(left.length){left.sort((a,b)=>hav(cur,byId(a))-hav(cur,byId(b)));const n=left.shift();out.push(n);cur=byId(n);}
+  S.course=out;
+}
+
+/* ---------- links ---------- */
+const naver=p=>"https://map.naver.com/p/search/"+encodeURIComponent(p.ko);
+const kakaoTo=p=>"https://map.kakao.com/link/to/"+encodeURIComponent(p.ko)+","+p.lat+","+p.lng;
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+function renderStatic(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(el=>{el.textContent=t(el.dataset.t);});
+  $("#lang-en").setAttribute("aria-pressed",lang==="en");
+  $("#lang-ko").setAttribute("aria-pressed",lang==="ko");
+  $("#start-stay").textContent=t("stay");$("#start-gps").textContent=t("gps");$("#start-area").textContent=t("area");
+  $("#area-select").innerHTML=AREAS.map(a=>`<option value="${a.id}">${esc(lang==="ko"?a.ko:a.en)}</option>`).join("");
+  $("#area-select").value=S.area;
+  $("#stay-area").innerHTML=AREAS.map(a=>`<option value="${a.id}">${esc(lang==="ko"?a.ko:a.en)}</option>`).join("");
+  $("#time-chips").innerHTML=TIMES.map(m=>`<button type="button" class="chip lime" data-time="${m}" aria-pressed="${S.budget===m}">${t("t"+m)}</button>`).join("");
+  $("#interest-chips").innerHTML=INTERESTS.map(i=>`<button type="button" class="chip" data-int="${i}" aria-pressed="${S.interests.has(i)}">${t("i"+i)}</button>`).join("");
+  $("#stays-points").innerHTML=["sp1","sp2","sp3"].map(k=>`<li>${esc(t(k))}</li>`).join("");
+  $("#btn-more").textContent=S.nearAll?t("showLess"):t("showMore");
+  renderEvents();renderGuides();renderQr();
+}
+function renderStart(){
+  ["stay","gps","area"].forEach(m=>$("#start-"+m).setAttribute("aria-pressed",S.startMode===m?"true":"false"));
+  $("#area-select").hidden=S.startMode==="stay";
+  const stayName=lang==="ko"?S.stay.ko:S.stay.en;
+  $("#qr-banner-text").innerHTML=S.startMode==="stay"?t("qrScanned",{stay:esc(stayName)})+(S.stay.sample?` <span class="sample">${t("sampleTag")}</span>`:""):esc(t("qrNone"));
+  $("#start-stay").textContent=t("stay");
+  $("#clock").textContent=(lang==="ko"?"부산 ":"Busan ")+seoulNow().label;
+}
+function renderRightNow(){
+  const now=seoulNow(), st=startPoint();
+  let best=null,bs=-1e9;
+  for(const p of P){
+    const tr=travel(st,p); if(tr.min>20) continue;
+    if(!openAt(p,now.min+tr.min,now.day).ok) continue;
+    const s=matchCount(p)*10-tr.min*0.6+(p.tags.includes("night")&&now.min>=17*60?4:0);
+    if(s>bs){bs=s;best={p,tr};}
+  }
+  const el=$("#rightnow");
+  if(!best){el.innerHTML=`<span class="badge">${t("rnBadge")}</span><p style="opacity:1">${esc(t("rnNone"))}</p>`;return;}
+  const {p,tr}=best, inC=S.course.includes(p.id);
+  el.innerHTML=`<span class="badge">${t("rnBadge")}</span>
+   <div style="min-width:0"><p>${esc(t("rnLead",{from:nm(st)}))}</p><h3>${esc(nm(p))} <span style="font-weight:400;opacity:.7;font-size:14px">${lang==="ko"?"":esc(p.ko)}</span></h3>
+   <p class="num">${tr.mode==="walk"?t("walk"):t("transit")} ${tr.min}${t("min")} · ${esc(openText(openAt(p,now.min+tr.min,now.day)))}</p></div>
+   <div class="acts"><a class="btn btn-lime" href="${kakaoTo(p)}" target="_blank" rel="noopener">${t("go")} ↗</a>
+   <button type="button" class="btn btn-ghost" data-add="${p.id}" ${inC?"disabled":""}>${inC?t("inCourse"):t("addCourse")}</button></div>`;
+}
+function openText(st){ if(st.why==="day") return t("closedDay"); if(!st.ok) return t("closedNow"); return st.always?t("open24"):t("openUntil",{h:fmtH(st.until)}); }
+function intLabel(p){const m=p.tags.filter(x=>S.interests.has(x));return m.length?t("matches",{i:m.map(x=>t("i"+x)).join(", ")}):"";}
+function renderCourse(){
+  const st=startPoint(), L=legs();
+  $("#course-title").textContent=t("courseTitle",{n:S.course.length,from:nm(st)});
+  const pct=Math.min(100,Math.round(L.total/S.budget*100)), over=L.total-S.budget;
+  $("#summary").innerHTML=`<span class="big">${fmtDur(L.total)}</span><span class="muted">${t("total")} ${t("ofBudget",{b:t("t"+S.budget)})}</span>
+   <div class="meter ${over>5?"over":""}"><i style="width:${pct}%"></i></div>${over>5?`<p class="warn" style="margin:0">${esc(t("overBudget",{m:over}))}</p>`:""}`;
+  let h=`<li class="stop start"><span class="n">⌂</span><div><div class="name">${esc(nm(st))}</div><div class="ko">${lang==="ko"?"":esc(st.ko)}</div></div><span></span></li>`;
+  if(!L.items.length) h+=`<li class="empty">${esc(t("emptyCourse"))}</li>`;
+  L.items.forEach((it,i)=>{
+    const {p,tr,status}=it;
+    const legTxt=tr.mode==="walk"?`🚶 ${t("walk")} <b>${tr.min}${t("min")}</b>`:`🚇 ${t("transit")} <b>~${tr.min}${t("min")}</b> <span>· 🚕 ${t("taxi")} ~${tr.taxi}${t("min")}</span>`;
+    h+=`<li class="leg num">${legTxt}<span>· ${tr.km.toFixed(1)} km</span></li>
+    <li class="stop"><span class="n">${i+1}</span><div style="min-width:0">
+      <div class="name">${esc(nm(p))}</div><div class="ko">${lang==="ko"?esc(p.en):esc(p.ko)}</div>
+      <p class="why"><span class="${status.ok?"open":"closed"}">${esc(openText(status))}</span> · ${esc(t("stayFor",{m:p.stay}))}${intLabel(p)?" · "+esc(intLabel(p)):""}</p>
+      <div class="tools"><a class="btn btn-quiet btn-sm" href="${kakaoTo(p)}" target="_blank" rel="noopener">${t("kakao")} ↗</a>
+      <a class="btn btn-quiet btn-sm" href="${naver(p)}" target="_blank" rel="noopener">${t("naver")} ↗</a>
+      <button type="button" class="btn btn-quiet btn-sm" data-taxi="${p.id}">🚕 ${t("taxiCard")}</button></div>
+    </div><button type="button" class="x" data-remove="${p.id}" aria-label="Remove ${esc(nm(p))}">×</button></li>`;
+  });
+  $("#stops").innerHTML=h;
+  renderMap(st);
+}
+function renderMap(st){
+  const pts=[st,...S.course.map(byId)];
+  let minLa=Math.min(...pts.map(p=>p.lat)),maxLa=Math.max(...pts.map(p=>p.lat)),minLo=Math.min(...pts.map(p=>p.lng)),maxLo=Math.max(...pts.map(p=>p.lng));
+  const k=Math.cos(35.15*Math.PI/180), minSpan=0.014;
+  if(maxLa-minLa<minSpan){const c=(maxLa+minLa)/2;minLa=c-minSpan/2;maxLa=c+minSpan/2;}
+  if((maxLo-minLo)*k<minSpan*1.4){const c=(maxLo+minLo)/2,h=minSpan*1.4/k/2;minLo=c-h;maxLo=c+h;}
+  const others=P.filter(p=>!S.course.includes(p.id)&&p.lat>=minLa&&p.lat<=maxLa&&p.lng>=minLo&&p.lng<=maxLo);
+  let w=(maxLo-minLo)*k||0.01,hgt=(maxLa-minLa)||0.01;
+  const W=400,H=280,pad=34, sc=Math.min((W-2*pad)/w,(H-2*pad)/hgt);
+  const ox=(W-w*sc)/2, oy=(H-hgt*sc)/2;
+  const X=p=>ox+(p.lng-minLo)*k*sc, Y=p=>oy+(maxLa-p.lat)*sc;
+  let g="";
+  for(let i=1;i<8;i++) g+=`<line x1="${i*50}" y1="0" x2="${i*50}" y2="${H}" stroke="var(--line)" stroke-width="1"/>`;
+  for(let i=1;i<6;i++) g+=`<line x1="0" y1="${i*50}" x2="${W}" y2="${i*50}" stroke="var(--line)" stroke-width="1"/>`;
+  others.forEach(p=>{g+=`<circle cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="4" fill="var(--muted)" opacity=".45"><title>${esc(nm(p))}</title></circle>`;});
+  if(pts.length>1) g+=`<polyline points="${pts.map(p=>X(p).toFixed(1)+","+Y(p).toFixed(1)).join(" ")}" fill="none" stroke="var(--route)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  pts.forEach((p,i)=>{
+    const x=X(p),y=Y(p);
+    const label=esc((nm(p)).length>18?nm(p).slice(0,17)+"…":nm(p));
+    const lx=x>W-120?x-14:x+14, anchor=x>W-120?"end":"start", ly=i===0?y-18:(i%2?y-14:y+24);
+    if(i===0) g+=`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="6" fill="var(--accent)" stroke="var(--pin)" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#1A300A">S</text>`;
+    else g+=`<circle cx="${x}" cy="${y}" r="11" fill="var(--pin)"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--surface)" font-family="Space Grotesk, sans-serif">${i}</text>`;
+    g+=`<text x="${i===0?x:lx}" y="${i===0?ly:ly}" text-anchor="${i===0?"middle":anchor}" font-size="11.5" font-weight="700" fill="var(--ink)" stroke="var(--surface-2)" stroke-width="3" paint-order="stroke">${label}</text>`;
+  });
+  $("#map").innerHTML=g;
+}
+function renderNear(){
+  const st=startPoint();
+  $("#near-filter").innerHTML=["all",...INTERESTS].map(k=>`<button type="button" class="chip" data-near="${k}" aria-pressed="${S.nearTag===k}">${k==="all"?t("all"):t("i"+k)}</button>`).join("");
+  const now=seoulNow();
+  let list=P.filter(p=>S.nearTag==="all"||p.tags.includes(S.nearTag)).map(p=>({p,tr:travel(st,p)})).sort((a,b)=>a.tr.km-b.tr.km);
+  const shown=S.nearAll?list:list.slice(0,8);
+  $("#near").innerHTML=shown.map(({p,tr})=>{
+    const status=openAt(p,now.min+tr.min,now.day), inC=S.course.includes(p.id);
+    return `<article class="place"><div class="thumb t-${p.tags[0]}">${p.tags.map(x=>t("i"+x)).join(" · ")}</div>
+     <div><h3>${esc(nm(p))}</h3><p class="muted" style="font-size:13px">${lang==="ko"?esc(p.en):esc(p.ko)}</p>
+     <div class="meta num" style="margin-top:6px"><span>${tr.mode==="walk"?"🚶 "+t("walk"):"🚇 "+t("transit")} ${tr.min}${t("min")}</span><span>${tr.km.toFixed(1)} km</span><span class="${status.ok?"open":"closed"}">${esc(openText(status))}</span></div></div>
+     <div class="row">${inC?`<span class="added">✓ ${t("inCourse")}</span>`:`<button type="button" class="btn btn-lime btn-sm" data-add="${p.id}">+ ${t("addCourse")}</button>`}
+     <a class="btn btn-quiet btn-sm" href="${naver(p)}" target="_blank" rel="noopener">${t("naver")} ↗</a></div></article>`;
+  }).join("");
+  $("#btn-more").hidden=list.length<=8;
+  $("#btn-more").textContent=S.nearAll?t("showLess"):t("showMore");
+}
+function renderEvents(){
+  $("#event-list").innerHTML=EVENTS.map(e=>{const a=AREAS.find(x=>x.id===e.area);return `<article class="event"><p class="when">${esc(e.when[lang])}</p><h3>${esc(e[lang])}</h3><p class="muted" style="font-size:14px">${esc(e.d[lang])}</p><button type="button" class="btn btn-quiet btn-sm" style="justify-self:start;margin-top:6px" data-plan-area="${a.id}">${t("planHere")} · ${esc(lang==="ko"?a.ko:a.en)}</button></article>`;}).join("");
+}
+function renderGuides(){
+  $("#guide-list").innerHTML=GUIDES.map(g=>{const a=AREAS.find(x=>x.id===g.area);const n=P.filter(p=>hav(a,p)<2.5).length;
+   return `<article class="guide"><div class="art" style="background:${g.tint}"><span>${esc(a.en.toUpperCase())} · ${esc(a.ko)}</span></div>
+   <div class="body"><h3>${esc(lang==="ko"?a.ko:a.en)}</h3><p class="muted" style="font-size:14px">${esc(g.d[lang])}</p>
+   <p class="num muted" style="font-size:13px">${lang==="ko"?`2.5km 안 장소 ${n}곳`:`${n} places within 2.5 km`}</p>
+   <button type="button" class="btn btn-lime btn-sm" style="justify-self:start" data-plan-area="${a.id}">${t("planHere")}</button></div></article>`;}).join("");
+}
+function slug(s){return (s.toLowerCase().replace(/[^a-z0-9가-힣]+/g,"-").replace(/^-|-$/g,"")||"my-stay").slice(0,40);}
+function renderQr(){
+  const name=$("#stay-name").value.trim()||(lang==="ko"?STAY_DEMO.ko:STAY_DEMO.en);
+  const area=$("#stay-area").value||"gwangalli";
+  const url="https://nowro-home-v2-preview.calmgrou.chatgpt.site/?stay="+encodeURIComponent(slug(name))+"&area="+area+"&lang="+lang;
+  S.qr={name,area,url};
+  $("#qr-title").textContent=t("qrFor",{stay:name});
+  $("#qr-url").textContent=url;
+  const box=$("#qr-box"); box.innerHTML="";
+  if(window.QRCode){ try{ new QRCode(box,{text:url,width:160,height:160,colorDark:"#10202F",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M}); }catch(e){ box.textContent="QR"; } }
+  else box.textContent="QR";
+}
+function renderSaved(){
+  let list=[];try{list=JSON.parse(localStorage.getItem("nowro-saved")||"[]");}catch(e){}
+  $("#saved-count").textContent=list.length?t("saved",{n:list.length}):"";
+  $("#saved-list").innerHTML=list.length?`<div style="display:grid;gap:6px;margin-top:12px">${list.slice(-3).reverse().map((c,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;align-items:center"><span style="min-width:0">${esc(c.label)}</span><button type="button" class="btn btn-quiet btn-sm" data-load="${list.length-1-i}">${t("load")}</button></div>`).join("")}</div>`:"";
+}
+function renderDynamic(){renderStart();renderRightNow();renderCourse();renderNear();renderSaved();}
+function toast(msg){const el=$("#toast");el.textContent=msg;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,2200);}
+
+/* ---------- events ---------- */
+function replan(){suggest();renderDynamic();}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,[data-lang]"); if(!b) return;
+  if(b.dataset.lang){lang=b.dataset.lang;try{localStorage.setItem("nowro-lang",lang);}catch(_){}renderStatic();renderDynamic();return;}
+  if(b.dataset.start){
+    const m=b.dataset.start; $("#gps-warn").hidden=true;
+    if(m==="gps"){
+      S.startMode="area";
+      const fail=()=>{$("#gps-warn").textContent=t("gpsWarn");$("#gps-warn").hidden=false;renderStart();};
+      try{ if(!navigator.geolocation) return fail();
+        navigator.geolocation.getCurrentPosition(pos=>{
+          const here={lat:pos.coords.latitude,lng:pos.coords.longitude};
+          const near=AREAS.slice().sort((a,b)=>hav(here,a)-hav(here,b))[0];
+          S.area=near.id; S.startMode="area"; $("#area-select").value=near.id; replan();
+        },fail,{timeout:6000});
+      }catch(_){fail();}
+      replan(); return;
+    }
+    S.startMode=m; replan(); return;
+  }
+  if(b.dataset.time){S.budget=+b.dataset.time;document.querySelectorAll("[data-time]").forEach(x=>x.setAttribute("aria-pressed",x===b));replan();return;}
+  if(b.dataset.int){const i=b.dataset.int;S.interests.has(i)?S.interests.delete(i):S.interests.add(i);b.setAttribute("aria-pressed",S.interests.has(i));replan();return;}
+  if(b.dataset.add){if(!S.course.includes(b.dataset.add)&&S.course.length<8){S.course.push(b.dataset.add);renderDynamic();}return;}
+  if(b.dataset.remove){S.course=S.course.filter(x=>x!==b.dataset.remove);renderDynamic();return;}
+  if(b.dataset.near){S.nearTag=b.dataset.near;renderNear();return;}
+  if(b.dataset.planArea){S.startMode="area";S.area=b.dataset.planArea;$("#area-select").value=S.area;replan();document.getElementById("plan").scrollIntoView({behavior:"smooth"});return;}
+  if(b.dataset.taxi){const p=byId(b.dataset.taxi);$("#taxi-name").textContent=p.ko;$("#taxi-en").textContent=p.en;$("#taxi").hidden=false;$("#taxi-close").focus();return;}
+  if(b.dataset.load){let list=[];try{list=JSON.parse(localStorage.getItem("nowro-saved")||"[]");}catch(_){}const c=list[+b.dataset.load];if(c){S.course=c.ids.filter(byId);renderDynamic();}return;}
+  switch(b.id){
+    case "btn-optimize":optimize();renderDynamic();break;
+    case "btn-reset":S.course=S.suggested.slice();renderDynamic();break;
+    case "btn-save":{let list=[];try{list=JSON.parse(localStorage.getItem("nowro-saved")||"[]");}catch(_){}
+      list.push({ids:S.course.slice(),label:nm(startPoint())+" → "+S.course.map(id=>nm(byId(id))).join(" → ")});
+      try{localStorage.setItem("nowro-saved",JSON.stringify(list.slice(-10)));}catch(_){}
+      renderSaved();toast(t("savedToast"));break;}
+    case "btn-more":S.nearAll=!S.nearAll;renderNear();break;
+    case "taxi-close":$("#taxi").hidden=true;break;
+    case "btn-copy":
+      try{navigator.clipboard.writeText(S.qr.url).then(()=>toast(t("copied")),()=>{selectUrl();toast(t("copyFail"));});}catch(_){selectUrl();toast(t("copyFail"));}
+      break;
+    case "btn-preview":{const a=AREAS.find(x=>x.id===S.qr.area);
+      S.stay={id:slug(S.qr.name),en:S.qr.name,ko:S.qr.name,lat:a.lat+0.0012,lng:a.lng-0.0015,area:a.id,sample:false};
+      S.startMode="stay";replan();document.getElementById("plan").scrollIntoView({behavior:"smooth"});break;}
+  }
+});
+function selectUrl(){const r=document.createRange();r.selectNodeContents($("#qr-url"));const s=getSelection();s.removeAllRanges();s.addRange(r);}
+$("#taxi").addEventListener("click",e=>{if(e.target.id==="taxi")$("#taxi").hidden=true;});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#taxi").hidden=true;});
+$("#area-select").addEventListener("change",e=>{S.area=e.target.value;S.startMode="area";replan();});
+$("#qr-form").addEventListener("submit",e=>{e.preventDefault();renderQr();});
+
+/* ---------- boot ---------- */
+renderStatic();
+suggest();
+renderDynamic();
+setInterval(()=>{$("#clock").textContent=(lang==="ko"?"부산 ":"Busan ")+seoulNow().label;},30000);
+})();
+</script>
