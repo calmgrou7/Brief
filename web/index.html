@@ -987,7 +987,8 @@ function vCard(m){
     g ? `추천인 ${g.name}` : '', m.products ? `제품·서비스: ${m.products}` : '', m.industry ? `업종: ${m.industry}` : '']
     .filter(Boolean).join(' / ');
   const L = ['BEGIN:VCARD', 'VERSION:3.0',
-    `N:${vEsc(family)};${vEsc(given)};;;`, `FN:${vEsc(m.name)}`];
+    // 휴대폰 연락처에서 "홍길동(정우회)"처럼 보이도록 이름 바로 뒤에 붙임
+    `N:${vEsc(family)};${vEsc(given + '(정우회)')};;;`, `FN:${vEsc(m.name + '(정우회)')}`];
   if(m.company) L.push(`ORG:${vEsc(m.company)}`);
   if(m.title) L.push(`TITLE:${vEsc(m.title)}`);
   if(m.phone) L.push(`TEL;TYPE=CELL,VOICE:${m.phone.replace(/[^\d+]/g,'')}`);
