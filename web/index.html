@@ -1450,7 +1450,7 @@ function Events(){
     </div>`).join('')}</div>`
   :`<div class="empty">${ui.eventYear}년 등록된 행사가 없습니다.<br>정기총회·월례회·송년회 등 1년 행사를 등록하고 문구와 서류 링크를 함께 보관하세요.</div>`}`;
 }
-const EVENT_CATS = ['월례회','기업방문','정기총회','봉사활동','송년회','워크숍','골프·친목'];
+const EVENT_CATS = ['월례회','기업방문','이취임식','정기총회','봉사활동','송년회','워크숍','골프·친목'];
 function eventForm(e){
   const isNew = !e;
   e = e || {id:'', title:'', category:'월례회', date:today(), location:'', host:'', attendees:'', text:'', docs:[], memo:''};
