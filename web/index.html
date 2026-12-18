@@ -1450,6 +1450,7 @@ function Events(){
     </div>`).join('')}</div>`
   :`<div class="empty">${ui.eventYear}년 등록된 행사가 없습니다.<br>정기총회·월례회·송년회 등 1년 행사를 등록하고 문구와 서류 링크를 함께 보관하세요.</div>`}`;
 }
+const EVENT_CATS = ['월례회','기업방문','정기총회','봉사활동','송년회','워크숍','골프·친목'];
 function eventForm(e){
   const isNew = !e;
   e = e || {id:'', title:'', category:'월례회', date:today(), location:'', host:'', attendees:'', text:'', docs:[], memo:''};
@@ -1457,8 +1458,8 @@ function eventForm(e){
   openModal(`<h2>${isNew?'행사 등록':'행사 수정'}</h2>
     <form class="form" id="ef">
       <label class="full">행사명 *<input class="input" name="title" value="${esc(e.title)}" required></label>
-      <label>구분<input class="input" name="category" list="cats" value="${esc(e.category)}"></label>
-      <datalist id="cats"><option>정기총회</option><option>월례회</option><option>워크숍</option><option>송년회</option><option>봉사활동</option><option>골프·친목</option></datalist>
+      <label>구분<select class="input" name="category">${[...new Set([...EVENT_CATS, e.category].filter(Boolean))].map(c=>`<option ${c===e.category?'selected':''}>${esc(c)}</option>`).join('')}<option value="__etc">기타 (직접 입력)</option></select>
+        <input class="input" name="categoryEtc" placeholder="구분 직접 입력" style="display:none;margin-top:6px"></label>
       <label>일자<input class="input" type="date" name="date" value="${e.date}" required></label>
       <label>장소<input class="input" name="location" value="${esc(e.location)}"></label>
       <label>주관 임원<select class="input" name="host"><option value="">-</option>${ms.map(m=>`<option value="${m.id}" ${m.id===e.host?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
@@ -1472,9 +1473,13 @@ function eventForm(e){
         <div class="row"><button type="button" class="btn" data-close>취소</button><button class="btn pri">저장</button></div>
       </div>
     </form>`, root=>{
+    const catSel = root.querySelector('[name=category]'), catEtc = root.querySelector('[name=categoryEtc]');
+    catSel.onchange = ()=>{ catEtc.style.display = catSel.value==='__etc' ? '' : 'none'; if(catSel.value==='__etc') catEtc.focus(); };
     root.querySelector('#ef').onsubmit = async ev=>{
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(ev.target));
+      if(d.category==='__etc') d.category = (d.categoryEtc||'').trim() || '기타';
+      delete d.categoryEtc;
       d.docs = d.docs.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
         const [a,b] = l.includes('|') ? l.split('|').map(s=>s.trim()) : ['', l];
         return {name:a||b, url:b};
