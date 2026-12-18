@@ -1431,7 +1431,9 @@ function positionsForm(){
 
 /* ===================== 화면: 행사 ===================== */
 function Events(){
-  const years = [...new Set([String(new Date().getFullYear()), ...D().events.map(e=>e.date.slice(0,4))])].sort().reverse();
+  // 연도 선택: 내년부터 10년치(내년 + 올해 + 지난 8년) + 행사가 있는 해
+  const cy = new Date().getFullYear();
+  const years = [...new Set([...Array.from({length:10}, (_,i)=>String(cy+1-i)), ...D().events.map(e=>e.date.slice(0,4))])].sort().reverse();
   const list = D().events.filter(e=>e.date.startsWith(ui.eventYear)).sort((a,b)=>a.date.localeCompare(b.date));
   return `
   <div class="head"><h1>행사</h1>
