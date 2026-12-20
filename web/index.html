@@ -110,6 +110,53 @@ body.gate aside{display:none} body.gate .app{grid-template-columns:minmax(0,1fr)
 #who button{margin-top:8px;background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
 .input:disabled{background:#f3f4f6;color:#8a93a3}
 pre.text{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:8px;margin:8px 0;font-family:inherit}
+/* 활동점수 (회원 앱형 화면) */
+.ptm{max-width:440px;background:var(--bg);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.ptm-wrap{max-width:440px}
+.ptm-phone{max-width:440px;border:10px solid #111;border-radius:36px;overflow:hidden;box-shadow:0 20px 40px -20px rgba(15,25,50,.45)}
+.ptm-phone .ptm{border:0;border-radius:0;height:720px}
+.ptm-phone .ptm-body{flex:1;overflow-y:auto}
+.ptm-body{padding:0 12px 12px}
+.ptm-prof{display:flex;gap:16px;align-items:center;background:var(--panel);margin:0 -12px 12px;padding:20px 18px;color:var(--ink);box-shadow:var(--shadow)}
+.ptm-prof b{display:block;font-size:22px;color:var(--brand);line-height:1.25}
+.ptm-prof div>span{display:block;font-size:14px;color:var(--sub);line-height:1.6}
+.ptm-go{font-size:26px;color:var(--brand);opacity:.6}
+.ptm-card{position:relative;background:var(--panel);border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:0 2px 8px rgba(20,30,50,.08);overflow:hidden}
+.ptm-corner::before{content:"";position:absolute;left:0;top:0;border-style:solid;border-width:34px 34px 0 0;border-color:var(--accent) transparent transparent transparent}
+.ptm-card h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.ptm-card h3 a{font-size:13px;font-weight:400}
+.ptm-ttl{justify-content:center !important;font-size:20px !important;font-weight:500;padding-top:4px}
+.ptm-tabs{display:flex;justify-content:flex-end;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ptm-tabs button{border:0;background:none;padding:6px 0;min-height:36px;font-weight:700;color:var(--sub);cursor:pointer}
+.ptm-tabs button.on{color:var(--accent)}
+.ptm-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.ptm-row:last-child{border-bottom:0}
+.ptm-row b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.ptm-total{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.ptm-total small{font-size:12px;color:var(--sub)}
+.ptm-total b{font-size:28px;padding:4px 16px;border-radius:8px;font-variant-numeric:tabular-nums}
+.ptm-lamps{display:flex;gap:6px;margin-top:14px}.ptm-lamps i{flex:1;height:8px;border-radius:4px}
+.ptm-next{margin-top:12px;font-size:14px;background:var(--soft);border-radius:10px;padding:9px 12px}
+.ptm-rank{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.ptm-rank div{background:var(--soft);border-radius:12px;padding:12px 4px}.ptm-rank b{display:block;font-size:22px;color:var(--brand)}
+.ptm-rank span{font-size:12px;color:var(--sub)}
+.ptm-mrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+.ptm-mrow:last-child{border-bottom:0}.ptm-mrow b{display:block}.ptm-mrow small{display:block;color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptm-av{position:relative;display:inline-flex;flex:none}.ptm-av i{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;border:2px solid #fff}
+.ptm-post{padding:10px 0;border-bottom:1px solid var(--line)}.ptm-post:last-of-type{border-bottom:0}
+.ptm-post p{margin:6px 0 0;font-size:14px;white-space:pre-wrap;line-height:1.55}
+.ptm-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:2px solid var(--accent);position:sticky;bottom:0}
+.ptm-nav button{border:0;background:none;color:var(--sub);font-size:12px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.ptm-nav button.on{color:var(--brand);font-weight:700}.ptm-nav svg{width:26px;height:26px}
+.ptm-atabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.ptm-atabs button{border:0;background:none;padding:10px 14px;min-height:44px;color:var(--sub);font-weight:700;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent}
+.ptm-atabs button.on{color:var(--brand);border-bottom-color:var(--accent)}
+.ptm-medal{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--soft)}
+.ptm-medal.m1{background:var(--accent);color:#fff}
+.ptm-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ptm-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px}
+.ptm-pick label{flex-direction:row !important;align-items:center;gap:6px !important;color:var(--ink) !important;font-size:14px !important;padding:6px;border-radius:8px;cursor:pointer}
+.ptm-pick label:hover{background:var(--soft)}.ptm-pick small{color:var(--sub);font-size:11px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px}
 @media (max-width:900px){
   .app{grid-template-columns:minmax(0,1fr)}
   aside{position:static;height:auto;padding:12px}
@@ -228,10 +275,10 @@ const Store = {
     this.db = {members:ms.map(fromMember),
       positions:ps.map(r=>({id:r.id, name:r.name, single:r.single, order:r.sort_order})),
       terms:ts.map(fromTerm), events:es.map(fromEvent), history:hs.map(fromHistory), applications:[]};
-    this.db.bylaws = null; this.db.budgets = {years:{}};
+    this.db.bylaws = null; this.db.budgets = {years:{}}; this.db.points = null;
     try{   // 회칙·예산안 (공용 설정 저장소)
-      const {data} = await sb.from('jw_templates').select('key,data').in('key', ['bylaws','budgets']);
-      (data||[]).forEach(r=>{ if(r.key === 'bylaws') this.db.bylaws = r.data; if(r.key === 'budgets') this.db.budgets = {years:{}, ...r.data}; });
+      const {data} = await sb.from('jw_templates').select('key,data').in('key', ['bylaws','budgets','points']);
+      (data||[]).forEach(r=>{ if(r.key === 'points') this.db.points = r.data; if(r.key === 'bylaws') this.db.bylaws = r.data; if(r.key === 'budgets') this.db.budgets = {years:{}, ...r.data}; });
     }catch(e){ console.warn('회칙·예산안을 불러오지 못했습니다', e); }
     this.db.finance = [];
     try{   // 재무보고 (표가 없거나 실패해도 나머지 화면은 열리도록)
@@ -639,7 +686,7 @@ function closeModal(){ $('#modal-root').innerHTML=''; }
 /* ===================== 라우팅 ===================== */
 const ROUTES = [
   ['dashboard','🏠','대시보드'],['members','👥','회원명부'],['guardians','🤝','추천인'],
-  ['officers','🎖️','임원진'],['events','📅','행사'],['history','📜','연혁'],['bylaws','📖','회칙'],['budget','📊','예산안'],['finance','💰','재무보고'],['settings','⚙️','관리'],
+  ['officers','🎖️','임원진'],['events','📅','행사'],['history','📜','연혁'],['bylaws','📖','회칙'],['budget','📊','예산안'],['finance','💰','재무보고'],['points','🏆','활동점수'],['settings','⚙️','관리'],
 ];
 const ui = {view:'table', q:'', type:'', year:'', eventYear:String(new Date().getFullYear()), sort:{key:'joined', dir:'desc'}, finYear:String(new Date().getFullYear())};
 
@@ -648,6 +695,7 @@ function render(){
   let [, page='dashboard', id, sub] = location.hash.split('/').map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } });
   if(page==='settings' && !can.admin()) page = 'dashboard';
   if(page==='nametag' && !can.officer()) page = 'dashboard';
+  if(page==='points' && !ptVisible()) page = 'dashboard';
   const navKey = page==='member' || page==='nametag' ? 'members' : page;
   const me = Store.me, mine = member(me.memberId);
   $('#who').innerHTML = `<div>${mine?`<a href="#/member/${mine.id}" style="color:#fff"><b>${esc(mine.name)}</b></a>`:''}
@@ -661,11 +709,11 @@ function render(){
   $('#logout').onclick = logout;
   if($('#chpw')) $('#chpw').onclick = ()=>passwordForm(false);
   const meLink = mine ? `<a href="#/member/${mine.id}/edit" class="${page==='member'&&id===mine.id?'on':''}" style="${page==='member'&&id===mine.id?'':'background:rgba(255,255,255,.12);color:#fff'}"><span>✏️</span>내 정보 수정</a>` : '';
-  $('#nav').innerHTML = meLink + ROUTES.filter(([k])=>k!=='settings'||can.admin()).map(([k,i,l])=>`<a href="#/${k}" class="${k===navKey?'on':''}"><span>${i}</span>${l}${k==='settings'&&pendingCount()?` <span class="nbadge">${pendingCount()}</span>`:''}</a>`).join('')
+  $('#nav').innerHTML = meLink + ROUTES.filter(([k])=>(k!=='settings'||can.admin()) && (k!=='points'||ptVisible())).map(r=>r[0]==='points'&&!can.admin()?['points','🏆','내 활동']:r).map(([k,i,l])=>`<a href="#/${k}" class="${k===navKey?'on':''}"><span>${i}</span>${l}${k==='settings'&&pendingCount()?` <span class="nbadge">${pendingCount()}</span>`:''}</a>`).join('')
     + `<a href="javascript:void(0)" id="navLogout" style="margin-top:10px;opacity:.85"><span>🚪</span>로그아웃</a>`;
   $('#navLogout').onclick = logout;
   const fn = {dashboard:Dashboard, members:Members, member:()=>MemberDetail(id), guardians:Guardians,
-              officers:Officers, events:Events, history:History, finance:Finance, bylaws:Bylaws, budget:Budget, nametag:Nametag, settings:Settings}[page] || Dashboard;
+              officers:Officers, events:Events, history:History, finance:Finance, bylaws:Bylaws, budget:Budget, nametag:Nametag, points:Points, settings:Settings}[page] || Dashboard;
   $('#view').innerHTML = fn();
   bind[page]?.(id, sub);
   window.scrollTo(0,0);
@@ -871,6 +919,9 @@ function Dashboard(){
   <div class="head"><h1>대시보드</h1><span class="muted">${today().replace(/-/g,'.')} 기준</span></div>
   ${can.admin() && pendingCount() ? `<a href="#/settings" class="panel" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-color:#f0b3a7;background:#fff7f5;color:var(--ink)">
     <span>📝 새 회원 가입 신청 <b>${pendingCount()}건</b>이 승인을 기다리고 있습니다.</span><span class="btn sm pri">확인하기</span></a>` : ''}
+  ${ptVisible() ? (()=>{ const m = member(Store.me.memberId), six = ptTotals(ptFrom('6m')), s = m ? six[m.id]||0 : 0, k = ptLight(s);
+    return `<a href="#/points" class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;color:var(--ink)">
+      <span>🏆 ${can.admin() && PT().mode!=='on' ? '<b>활동점수 (테스트)</b> · 관리자만 보입니다' : `<b>내 활동점수</b> · 최근 6개월 <b style="color:${PT_LC[k]}">${s}점 ${PT_LN[k]}</b>`}</span><span class="btn sm pri">${can.admin() ? '관리하기' : '내 활동 보기'}</span></a>`; })() : ''}
   <div class="grid kpis">
     <div class="panel kpi link" data-go="all"><div class="l">전체 회원</div><div class="n">${ms.length}</div><div class="l">기존회원 포함 · 명부 보기 →</div></div>
     <div class="panel kpi link" data-go="new"><div class="l">${year}년 신규 입회</div><div class="n">${newThisYear}</div><div class="l">명 · 명단 보기 →</div></div>
@@ -2350,6 +2401,251 @@ function Settings(){
 function bindRowLinks(){
   document.querySelectorAll('[data-href]').forEach(el=>el.onclick=()=>location.hash=el.dataset.href);
 }
+/* ===================== 화면: 활동점수 (테스트 버전) =====================
+   저장: jw_templates('points') = {
+     mode:'test'(관리자만 보임) | 'on'(회원 공개), thr:{g,y}(신호등 기준, 최근 6개월 점수),
+     rules:[{code,label,points,unit,cap,cat,active}],
+     records:[{id,memberId,rule,qty,amount,points,date,memo,status:'ok'|'canceled',by,at}],
+     posts:[{id,memberId,type,text,date}] }
+   점수 기록은 지우지 않고 '취소' 처리해 이력을 남긴다. 기준: docs/POINTS_PLAN.md */
+const POINT_RULES = [
+  {code:'monthly', label:'월례회 참석', points:10, unit:'회', cat:'출석'},
+  {code:'board', label:'이사회 참석', points:3, unit:'회', cat:'출석'},
+  {code:'service', label:'봉사활동 참석', points:10, unit:'회', cat:'봉사'},
+  {code:'recruit', label:'신입회원 추천', points:15, unit:'명', cat:'가교'},
+  {code:'donation', label:'봉사금·찬조금', points:1, unit:'1만원', cat:'봉사'},
+  {code:'connect', label:'협업 연결 공로', points:20, unit:'건', cat:'가교'},
+  {code:'trade', label:'회원간 거래', points:1, unit:'건', cap:10, cat:'가교'},
+  {code:'family', label:'경조사 참석', points:5, unit:'회', cat:'출석'},
+  {code:'wreath', label:'경조사 화환', points:3, unit:'회', cat:'기타'},
+  {code:'envelope', label:'경조사 봉투', points:3, unit:'회', cat:'기타'}];
+const POST_TYPES = ['소개 요청','사업 소식','행사 사진','회원간 거래','공지'];
+function PT(){
+  const p = D().points || (D().points = {});
+  p.mode ||= 'test'; p.thr ||= {g:60, y:30}; p.records ||= []; p.posts ||= [];
+  if(!p.rules || !p.rules.length) p.rules = POINT_RULES.map(r=>({...r, cap:r.cap||0, active:true}));
+  return p;
+}
+const ptRule = c => PT().rules.find(r=>r.code===c);
+const ptVisible = () => can.admin() || PT().mode === 'on';
+const ptCalc = (rule, qty, amount) => rule.unit === '1만원' ? Math.floor((+amount||0)/10000) * rule.points : (+qty||0) * rule.points;
+const ptUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+async function savePoints(){
+  const me = member(Store.me.memberId);
+  await q(sb.from('jw_templates').upsert({key:'points', data:PT(), updated_by: me ? me.name : '관리자', updated_at:new Date().toISOString()}));
+}
+/* 기간 시작일: 6m · 12m · year · all */
+function ptFrom(per){
+  const d = new Date();
+  if(per === 'year') return d.getFullYear() + '-01-01';
+  if(per === 'all') return '0000';
+  d.setMonth(d.getMonth() - (per === '12m' ? 12 : 6));
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0,10);
+}
+const ptLive = (from='0000', to='9999') => PT().records.filter(r=>r.status !== 'canceled' && r.date >= from && r.date <= to);
+function ptTotals(from, to){ const t = {}; ptLive(from, to).forEach(r=>t[r.memberId] = (t[r.memberId]||0) + r.points); return t; }
+function ptRanking(year){
+  const t = ptTotals(year + '-01-01', year + '-12-31');
+  return activeMembers().map(m=>({m, p:t[m.id]||0})).sort((a,b)=>b.p-a.p || a.m.name.localeCompare(b.m.name,'ko'));
+}
+const ptLight = p => p >= PT().thr.g ? 'g' : p >= PT().thr.y ? 'y' : 'r';
+const PT_LC = {g:'#1f9d55', y:'#e0a800', r:'#d64545'}, PT_LN = {g:'우수', y:'보통', r:'분발 필요'};
+const PT_PER = [['6m','6개월'],['12m','12개월'],['year','올해'],['all','전체']];
+const ptFmt = (n, unit) => unit === '1만원' ? `${(n/10000).toLocaleString()}<small>만원</small>` : `${n}<small>${unit}</small>`;
+
+/* 회원 화면 (모바일 앱형, 회원 성과 앱 구성 참고 · 정우회 색): 회원 본인 화면이자 관리자 '회원 화면 미리보기'
+   하단 탭: 홈(실적·신호등·순위) · 기록(내 점수 내역) · 멤버 · 공유 */
+function ptMobile(m){
+  if(!m) return '<div class="empty">회원 정보가 연결되지 않은 계정입니다.</div>';
+  const view = ui.ptView || 'home', per = ui.ptPer || '6m', from = ptFrom(per), y = String(new Date().getFullYear());
+  const six = ptTotals(ptFrom('6m')), recent = six[m.id] || 0, k = ptLight(recent), thr = PT().thr;
+  const need = k === 'g' ? 0 : (k === 'y' ? thr.g : thr.y) - recent;
+  const rank = ptRanking(y), pos = rank.findIndex(x=>x.m.id === m.id) + 1;
+  const head = `<a class="ptm-prof" href="#/member/${m.id}">${avatar(m, 76)}<div style="flex:1;min-width:0"><b>${esc(m.name)}</b>
+      <span>${esc(m.company||'')}${m.industry?' · '+esc(m.industry):''}</span><span>${m.status === 'inactive' ? '휴면' : '활동중'}</span>${m.joined ? `<span>입회: ${esc(m.joined.replace('-', '.'))}</span>` : ''}</div><span class="ptm-go">›</span></a>`;
+  let body = '';
+  if(view === 'home'){
+    const mine = ptLive(from).filter(r=>r.memberId === m.id);
+    const sum = code => mine.filter(r=>r.rule === code).reduce((s,r)=>s + (ptRule(code)?.unit === '1만원' ? (+r.amount||0) : (+r.qty||0)), 0);
+    body = head + `<div class="ptm-card ptm-corner"><div class="ptm-tabs">${PT_PER.map(([k2,l])=>`<button data-per="${k2}" class="${k2===per?'on':''}">${l}</button>`).join('')}</div>
+        ${PT().rules.filter(r=>r.active).map(r=>`<div class="ptm-row"><span>${esc(r.label)}</span><b>${r.unit==='1만원' ? sum(r.code).toLocaleString() : sum(r.code)}</b></div>`).join('')}</div>
+      <div class="ptm-card ptm-corner"><h3 class="ptm-ttl">정우회 활동 신호등</h3>
+        <div class="ptm-total"><span>나의 총점 <small>(최근 6개월)</small></span><b style="background:${PT_LC[k]}22;color:${PT_LC[k]}">${recent}</b></div>
+        <div class="ptm-lamps">${['r','y','g'].map(c=>`<i style="background:${PT_LC[c]};opacity:${c===k?1:.2}"></i>`).join('')}</div>
+        <div class="ptm-next"><b style="color:${PT_LC[k]}">${PT_LN[k]}</b> · ${need > 0 ? `다음 단계까지 <b>${need}점</b> (월례회 1회 = ${ptRule('monthly')?.points ?? 10}점)` : '초록 유지 중입니다. 다음 월례회도 함께해요!'}</div></div>
+      <div class="ptm-card"><h3>${y}년 순위</h3><div class="ptm-rank"><div><b>${pos ? pos + '위' : '-'}</b><span>내 순위</span></div><div><b>${(ptTotals(y+'-01-01', y+'-12-31')[m.id]||0)}점</b><span>올해 총점</span></div><div><b>${rank.length}명</b><span>전체 회원</span></div></div></div>`;
+  } else if(view === 'log'){
+    const recs = PT().records.filter(r=>r.memberId === m.id && r.status !== 'canceled').sort((a,b)=>b.date.localeCompare(a.date));
+    body = `<div class="ptm-card"><h3>내 점수 기록</h3>${recs.length ? recs.map(r=>`<div class="ptm-row"><span><small class="muted">${r.date.replace(/-/g,'.')}</small><br>${esc(ptRule(r.rule)?.label || r.rule)}${r.memo ? ` <small class="muted">${esc(r.memo)}</small>` : ''}</span><b>+${r.points}</b></div>`).join('')
+      : '<div class="muted" style="font-size:14px">아직 점수 기록이 없습니다.</div>'}</div>`;
+  } else if(view === 'mem'){
+    const others = activeMembers().filter(x=>x.id !== m.id).sort((a,b)=>(six[b.id]||0)-(six[a.id]||0) || a.name.localeCompare(b.name,'ko'));
+    body = `<div class="ptm-card"><h3>멤버 <span class="muted" style="font-weight:400;font-size:13px">${others.length}명</span></h3>
+      ${others.map(x=>`<a class="ptm-mrow" href="#/member/${x.id}"><span class="ptm-av">${avatar(x, 44)}<i style="background:${PT_LC[ptLight(six[x.id]||0)]}"></i></span><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><small>${esc(x.company||'')}${x.products?' · '+esc(x.products):''}</small></div><span class="ptm-go">›</span></a>`).join('')}</div>`;
+  } else {
+    const posts = [...PT().posts].sort((a,b)=>b.date.localeCompare(a.date));
+    body = `<div class="ptm-card"><h3>정보 공유</h3>
+      ${posts.length ? posts.map(p=>{ const w = member(p.memberId); return `<div class="ptm-post"><div class="row" style="gap:6px">${w ? avatar(w, 28) : ''}<b>${esc(w?.name || '운영진')}</b><span class="tag ${p.type==='회원간 거래'?'off':''}">${esc(p.type)}</span><span class="muted" style="font-size:12px;margin-left:auto">${p.date.replace(/-/g,'.')}</span></div><p>${esc(p.text)}</p></div>`; }).join('')
+        : '<div class="muted" style="font-size:14px">아직 공유된 글이 없습니다.</div>'}
+      ${can.officer() ? '<button class="btn" id="ptPost" style="width:100%;margin-top:10px">+ 글쓰기 (소개 요청 · 소식 · 사진)</button>' : ''}</div>`;
+  }
+  const nav = [['home','홈','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'],['log','기록','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],['mem','멤버','M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4a3 3 0 0 1 0 6M16 15c3 0 6 2 6 6'],['share','공유','M4 5h16v11H8l-4 4z']];
+  return `<div class="ptm"><div class="ptm-body">${body}</div>
+    <nav class="ptm-nav">${nav.map(([k2,l,d])=>`<button data-pv="${k2}" class="${k2===view?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${l}</button>`).join('')}</nav></div>`;
+}
+
+function Points(){
+  const p = PT();
+  if(!can.admin()) return `<div class="head"><h1>🏆 내 활동</h1></div><div class="ptm-wrap">${ptMobile(member(Store.me.memberId))}</div>`;
+  const tab = ui.ptTab || 'rank', y = ui.ptYear || String(new Date().getFullYear());
+  const tabs = [['rank','순위'],['input','점수 입력'],['log','점수 기록'],['posts','정보 공유'],['rules','점수표 설정'],['preview','회원 화면 미리보기']];
+  const years = [...new Set([String(new Date().getFullYear()), ...p.records.map(r=>r.date.slice(0,4))])].sort().reverse();
+  let body = '';
+  if(tab === 'rank'){
+    const rank = ptRanking(y), max = Math.max(1, rank[0]?.p || 0), live = ptLive(y+'-01-01', y+'-12-31');
+    const six = ptTotals(ptFrom('6m'));
+    const month = today().slice(0,7), thisMonth = ptLive(month + '-01', month + '-31').reduce((s,r)=>s+r.points, 0);
+    body = `<div class="grid kpis">
+      <div class="panel kpi"><div class="l">${y}년 점수 기록</div><div class="n">${live.length}</div><div class="l">건</div></div>
+      <div class="panel kpi"><div class="l">이번 달 부여 점수</div><div class="n">${thisMonth}</div><div class="l">점</div></div>
+      <div class="panel kpi"><div class="l">초록 신호 회원</div><div class="n">${rank.filter(x=>ptLight(six[x.m.id]||0)==='g').length}</div><div class="l">최근 6개월 ${p.thr.g}점 이상</div></div>
+      <div class="panel kpi"><div class="l">점수 받은 회원</div><div class="n">${rank.filter(x=>x.p>0).length}</div><div class="l">/ ${rank.length}명</div></div></div>
+    <div class="panel" style="margin-top:16px"><div class="head" style="margin-bottom:10px"><h2 style="margin:0">${y}년 활동점수 순위</h2>
+      <select class="input" id="ptYear">${years.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select></div>
+      ${live.length ? `<div style="overflow-x:auto"><table><tr><th style="width:56px">순위</th><th>회원</th><th>신호등<span class="hide-m"> (6개월)</span></th><th style="text-align:right">총점</th><th class="hide-m" style="width:30%"></th></tr>
+      ${rank.map((x,i)=>{ const k = ptLight(six[x.m.id]||0); return `<tr class="click" data-pm="${x.m.id}"><td><span class="ptm-medal ${i===0&&x.p?'m1':''}">${i+1}</span></td><td><div class="row" style="gap:8px;flex-wrap:nowrap">${avatar(x.m)}<div><b>${esc(x.m.name)}</b><div class="muted" style="font-size:12px">${esc(x.m.company||'')}</div></div></div></td>
+        <td><span class="ptm-dot" style="background:${PT_LC[k]}"></span>${PT_LN[k]}</td><td style="text-align:right"><b>${x.p}</b></td><td class="hide-m"><div class="meter"><i style="width:${x.p/max*100}%;background:var(--brand-2)"></i></div></td></tr>`; }).join('')}</table></div>`
+        : `<div class="empty">${y}년 점수 기록이 아직 없습니다.<br><br><button class="btn pri" data-pt="input">첫 점수 입력하기</button></div>`}</div>`;
+  } else if(tab === 'input'){
+    const ms = activeMembers().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    body = `<div class="panel" style="max-width:820px"><h2>점수 입력</h2>
+      <p class="muted" style="margin-top:-6px;font-size:14px">여러 회원을 한 번에 체크하면 같은 점수가 각각 들어갑니다 (예: 월례회 참석자 전원).</p>
+      <form class="form" id="ptf">
+        <label>항목<select class="input" name="rule" id="ptRule">${p.rules.filter(r=>r.active).map(r=>`<option value="${r.code}">${esc(r.label)} (${r.points}점/${r.unit}${r.cap?' · 월 최대 '+r.cap+'점':''})</option>`).join('')}</select></label>
+        <label>날짜<input class="input" type="date" name="date" value="${today()}" required></label>
+        <label id="ptQtyL">수량<input class="input" type="number" name="qty" value="1" min="1" step="1"></label>
+        <label id="ptAmtL" style="display:none">금액(원)<input class="input" type="number" name="amount" min="0" step="1000" placeholder="예: 300000"></label>
+        <label class="full">메모 (사유·거래 상대 등)<input class="input" name="memo" placeholder="예: 12월 월례회 / 성민인쇄와 카탈로그 거래"></label>
+        <div class="full"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="muted" style="font-size:13px">회원 선택 <b id="ptCnt">0</b>명</span>
+          <div class="row"><input class="input" id="ptQ" placeholder="이름 검색" style="width:140px"><button type="button" class="btn sm" id="ptAll">전체 선택</button><button type="button" class="btn sm" id="ptNone">해제</button></div></div>
+          <div class="ptm-pick">${ms.map(m=>`<label data-n="${esc(m.name)} ${esc(m.company||'')}"><input type="checkbox" name="m" value="${m.id}"> ${esc(m.name)}<small>${esc(m.company||'')}</small></label>`).join('')}</div></div>
+        <div class="full row" style="justify-content:space-between"><span class="muted" id="ptPrev" style="font-size:14px"></span><button class="btn pri">점수 저장</button></div>
+      </form></div>`;
+  } else if(tab === 'log'){
+    const recs = p.records.filter(r=>r.date.startsWith(y)).sort((a,b)=>b.date.localeCompare(a.date) || (b.at||'').localeCompare(a.at||''));
+    body = `<div class="panel"><div class="head" style="margin-bottom:10px"><h2 style="margin:0">${y}년 점수 기록 <span class="muted" style="font-weight:400;font-size:13px">${recs.length}건</span></h2>
+      <select class="input" id="ptYear">${years.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select></div>
+      ${recs.length ? `<div style="overflow-x:auto"><table><tr><th>날짜</th><th>회원</th><th>항목</th><th style="text-align:right">점수</th><th class="hide-m">메모</th><th class="hide-m">입력</th><th></th></tr>
+      ${recs.map(r=>{ const rl = ptRule(r.rule), off = r.status === 'canceled'; return `<tr style="${off?'opacity:.45;text-decoration:line-through':''}"><td>${r.date.slice(5).replace('-','.')}</td><td>${esc(member(r.memberId)?.name || '(삭제된 회원)')}</td>
+        <td>${esc(rl?.label || r.rule)}${rl?.unit==='1만원' ? ` <span class="muted">${(+r.amount||0).toLocaleString()}원</span>` : (+r.qty>1 ? ` ×${r.qty}` : '')}</td><td style="text-align:right"><b>${r.points}</b></td>
+        <td class="hide-m muted" style="font-size:13px">${esc(r.memo||'')}</td><td class="hide-m muted" style="font-size:12px">${esc(r.by||'')}</td>
+        <td>${off ? '<span class="muted" style="font-size:12px">취소됨</span>' : `<button class="btn sm danger" data-cancel="${r.id}">취소</button>`}</td></tr>`; }).join('')}</table></div>`
+        : '<div class="empty">기록이 없습니다.</div>'}</div>`;
+  } else if(tab === 'posts'){
+    const posts = [...p.posts].sort((a,b)=>b.date.localeCompare(a.date));
+    body = `<div class="panel" style="max-width:820px"><div class="head" style="margin-bottom:10px"><h2 style="margin:0">정보 공유</h2><button class="btn pri" id="ptPost">+ 글쓰기</button></div>
+      <p class="muted" style="margin-top:-4px;font-size:14px">회원 화면 하단 '정보 공유'에 최근 5개가 보입니다. 테스트 기간에는 임원·관리자만 글을 쓸 수 있습니다.</p>
+      ${posts.length ? posts.map(x=>`<div class="ptm-post"><div class="row" style="gap:6px"><b>${esc(member(x.memberId)?.name || '운영진')}</b><span class="tag">${esc(x.type)}</span><span class="muted" style="font-size:12px">${x.date.replace(/-/g,'.')}</span>
+        <button class="btn sm danger" data-delpost="${x.id}" style="margin-left:auto">삭제</button></div><p>${esc(x.text)}</p></div>`).join('') : '<div class="empty">아직 글이 없습니다.</div>'}</div>`;
+  } else if(tab === 'rules'){
+    body = `<form class="panel" id="ptRules" style="max-width:820px"><h2>점수표 설정</h2>
+      <div style="overflow-x:auto"><table><tr><th>사용</th><th>항목</th><th>점수</th><th>단위</th><th>월 상한(점)</th></tr>
+      ${p.rules.map((r,i)=>`<tr><td><input type="checkbox" name="a${i}" ${r.active?'checked':''}></td><td><input class="input" name="l${i}" value="${esc(r.label)}" style="width:100%"></td>
+        <td><input class="input" type="number" name="p${i}" value="${r.points}" min="0" style="width:72px"></td><td class="muted">${esc(r.unit)}</td>
+        <td><input class="input" type="number" name="c${i}" value="${r.cap||''}" min="0" placeholder="없음" style="width:80px"></td></tr>`).join('')}</table></div>
+      <h2 style="margin-top:18px">신호등 기준 (최근 6개월 점수)</h2>
+      <div class="row"><label class="row" style="gap:6px">🟢 초록 <input class="input" type="number" name="g" value="${p.thr.g}" style="width:80px">점 이상</label>
+        <label class="row" style="gap:6px">🟡 노랑 <input class="input" type="number" name="y" value="${p.thr.y}" style="width:80px">점 이상</label><span class="muted">그 아래는 🔴 빨강</span></div>
+      <h2 style="margin-top:18px">공개 범위</h2>
+      <label class="row" style="gap:8px"><input type="radio" name="mode" value="test" ${p.mode!=='on'?'checked':''}> 테스트 — 관리자만 보임 (회원 화면에 아무것도 안 보임)</label>
+      <label class="row" style="gap:8px;margin-top:6px"><input type="radio" name="mode" value="on" ${p.mode==='on'?'checked':''}> 정식 공개 — 모든 회원 메뉴에 '내 활동'이 보임</label>
+      <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn pri">설정 저장</button></div></form>`;
+  } else {
+    const ms = activeMembers().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    const pick = ui.ptMember && member(ui.ptMember) ? ui.ptMember : (Store.me.memberId || ms[0]?.id);
+    body = `<div class="row" style="margin-bottom:12px"><span class="muted">이 회원으로 로그인했을 때 화면:</span><select class="input" id="ptPick">${ms.map(m=>`<option value="${m.id}" ${m.id===pick?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
+      <div class="ptm-phone">${ptMobile(member(pick))}</div>`;
+  }
+  return `<div class="head"><h1>🏆 활동점수 ${p.mode==='on' ? '' : '<span class="tag off" style="vertical-align:middle">테스트 · 관리자만 보임</span>'}</h1></div>
+    <div class="ptm-atabs">${tabs.map(([k,l])=>`<button data-pt="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div>${body}`;
+}
+
+function postForm(){
+  openModal(`<h2>정보 공유 글쓰기</h2><form class="form" id="pf">
+    <label>구분<select class="input" name="type">${POST_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+    <label>작성 회원<select class="input" name="memberId"><option value="">운영진</option>${activeMembers().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(m=>`<option value="${m.id}" ${m.id===Store.me.memberId?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
+    <label class="full">내용<textarea class="input" name="text" rows="4" required placeholder="소개 요청, 사업 소식, 행사 후기 등"></textarea></label>
+    <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" data-close>취소</button><button class="btn pri">올리기</button></div></form>`, root=>{
+    root.querySelector('#pf').onsubmit = async e=>{
+      e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+      PT().posts.push({id:ptUid(), memberId:d.memberId, type:d.type, text:d.text.trim(), date:today()});
+      try{ await savePoints(); closeModal(); toast('글을 올렸습니다.'); render(); }catch(err){ PT().posts.pop(); }
+    };
+  });
+}
+
+function bindPoints(){
+  const p = PT();
+  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{ ui.ptView = b.dataset.pv; render(); });
+  document.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{ ui.ptPer = b.dataset.per; render(); });
+  document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{ ui.ptTab = b.dataset.pt; render(); });
+  document.querySelectorAll('[data-pm]').forEach(r=>r.onclick=()=>{ ui.ptTab = 'preview'; ui.ptMember = r.dataset.pm; render(); });
+  if($('#ptYear')) $('#ptYear').onchange = e=>{ ui.ptYear = e.target.value; render(); };
+  if($('#ptPick')) $('#ptPick').onchange = e=>{ ui.ptMember = e.target.value; render(); };
+  if($('#ptPost')) $('#ptPost').onclick = postForm;
+  document.querySelectorAll('[data-delpost]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('이 글을 삭제할까요?')) return;
+    p.posts = p.posts.filter(x=>x.id !== b.dataset.delpost); await savePoints(); render(); });
+  document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{
+    const r = p.records.find(x=>x.id === b.dataset.cancel); if(!r || !confirm('이 점수를 취소할까요?\n기록은 남고 점수에서만 빠집니다.')) return;
+    r.status = 'canceled'; r.canceledAt = new Date().toISOString(); await savePoints(); toast('취소했습니다.'); render(); });
+  const f = $('#ptf');
+  if(f){
+    const upd = ()=>{
+      const rl = ptRule(f.rule.value), money = rl?.unit === '1만원';
+      $('#ptQtyL').style.display = money ? 'none' : ''; $('#ptAmtL').style.display = money ? '' : 'none';
+      const n = f.querySelectorAll('[name=m]:checked').length; $('#ptCnt').textContent = n;
+      const each = rl ? ptCalc(rl, f.qty.value, f.amount.value) : 0;
+      $('#ptPrev').textContent = n ? `${n}명 × ${each}점 = ${n*each}점${rl?.cap ? ` (월 최대 ${rl.cap}점까지만 인정)` : ''}` : '';
+    };
+    f.oninput = upd; f.onchange = upd; upd();
+    $('#ptQ').oninput = e=>{ const s = e.target.value.trim(); f.querySelectorAll('.ptm-pick label').forEach(l=>l.style.display = !s || l.dataset.n.includes(s) ? '' : 'none'); };
+    $('#ptAll').onclick = ()=>{ f.querySelectorAll('.ptm-pick label').forEach(l=>{ if(l.style.display !== 'none') l.querySelector('input').checked = true; }); upd(); };
+    $('#ptNone').onclick = ()=>{ f.querySelectorAll('[name=m]').forEach(c=>c.checked = false); upd(); };
+    f.onsubmit = async e=>{
+      e.preventDefault();
+      const ids = [...f.querySelectorAll('[name=m]:checked')].map(c=>c.value), rl = ptRule(f.rule.value);
+      if(!ids.length) return toast('회원을 한 명 이상 선택하세요.');
+      const date = f.date.value, base = ptCalc(rl, f.qty.value, f.amount.value);
+      if(base <= 0) return toast(rl.unit === '1만원' ? '1만원 이상 금액을 입력하세요.' : '수량을 확인하세요.');
+      const me = member(Store.me.memberId), by = me ? me.name : '관리자', at = new Date().toISOString(), cut = [];
+      const added = ids.map(mid=>{
+        let pts = base;
+        if(rl.cap){   // 월 상한: 같은 회원·같은 항목·같은 달 합계가 상한을 넘지 않게 자른다
+          const used = ptLive(date.slice(0,7) + '-01', date.slice(0,7) + '-31').filter(r=>r.memberId === mid && r.rule === rl.code).reduce((s,r)=>s+r.points, 0);
+          pts = Math.max(0, Math.min(pts, rl.cap - used)); if(pts < base) cut.push(member(mid)?.name);
+        }
+        return {id:ptUid(), memberId:mid, rule:rl.code, qty:+f.qty.value||1, amount:+f.amount.value||0, points:pts, date, memo:f.memo.value.trim(), status:'ok', by, at};
+      }).filter(r=>r.points > 0);
+      if(!added.length) return toast('모두 이번 달 상한에 도달해 더할 점수가 없습니다.');
+      p.records.push(...added);
+      try{ await savePoints(); }catch(err){ p.records.splice(p.records.length - added.length); return; }
+      toast(`${added.length}명에게 점수를 저장했습니다.${cut.length ? ` (월 상한 적용: ${cut.join(', ')})` : ''}`);
+      ui.ptTab = 'rank'; render();
+    };
+  }
+  const rf = $('#ptRules');
+  if(rf) rf.onsubmit = async e=>{
+    e.preventDefault(); const d = new FormData(rf);
+    p.rules = p.rules.map((r,i)=>({...r, active:d.get('a'+i) === 'on', label:String(d.get('l'+i)).trim() || r.label, points:Math.max(0, +d.get('p'+i) || 0), cap:Math.max(0, +d.get('c'+i) || 0)}));
+    p.thr = {g:+d.get('g') || 60, y:+d.get('y') || 30};
+    const wasOn = p.mode === 'on'; p.mode = d.get('mode') === 'on' ? 'on' : 'test';
+    if(p.mode === 'on' && !wasOn && !confirm('정식 공개하면 모든 회원 메뉴에 \'내 활동\'이 보입니다. 공개할까요?')){ p.mode = 'test'; return; }
+    await savePoints(); toast('설정을 저장했습니다.'); render();
+  };
+}
+
 const bind = {
   dashboard(){
     bindRowLinks();
@@ -2622,6 +2918,7 @@ const bind = {
     $('#bak').onclick = ()=>download(`정우회_백업_${today()}.json`, JSON.stringify(D(),null,1), 'application/json');
   },
 };
+bind.points = bindPoints;
 
 boot();
 </script>
