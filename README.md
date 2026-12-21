@@ -36,3 +36,9 @@
 - 휴대폰 언어가 한국어가 아니면 처음부터 영어로 보입니다.
 - 외국인 고객에게는 주소 끝에 `#en`을 붙여 보내면 영어로 열립니다. 예) `https://calmgrou7.github.io/Brief/#en`
 - 영문 이름·소속은 `CARD.nameEn`, `CARD.companyEn`, 파트너는 `nameEn`, `personEn`, `descEn`에 넣습니다.
+
+## 기업 대표님용 1:1 미팅 페이지 (`biz.html`)
+주소: https://calmgrou7.github.io/Brief/biz.html
+- 기업 컨설팅: 법인설립 · 대출/정책자금 · 재무관리 · 기업인증
+- 기업보험: 단체보험 · CEO플랜
+- 컨설팅과 보험을 함께 보는 이유, 소개받고 싶은 대표님 유형, 상담 연락
