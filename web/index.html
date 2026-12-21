@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정우회 회원 대시보드</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1f3a68">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="정우회">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -110,6 +118,8 @@ body.gate aside{display:none} body.gate .app{grid-template-columns:minmax(0,1fr)
 #who button{margin-top:8px;background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
 .input:disabled{background:#f3f4f6;color:#8a93a3}
 pre.text{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:8px;margin:8px 0;font-family:inherit}
+.app-banner{display:flex;align-items:center;gap:14px;margin-bottom:16px;border-color:#c8a24a;background:#fffaf0;flex-wrap:wrap}
+.app-banner img{border-radius:12px;flex:none}
 /* 활동점수 (회원 앱형 화면) */
 .ptm{max-width:440px;background:var(--bg);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
 .ptm-wrap{max-width:440px}
@@ -919,6 +929,7 @@ function Dashboard(){
   <div class="head"><h1>대시보드</h1><span class="muted">${today().replace(/-/g,'.')} 기준</span></div>
   ${can.admin() && pendingCount() ? `<a href="#/settings" class="panel" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-color:#f0b3a7;background:#fff7f5;color:var(--ink)">
     <span>📝 새 회원 가입 신청 <b>${pendingCount()}건</b>이 승인을 기다리고 있습니다.</span><span class="btn sm pri">확인하기</span></a>` : ''}
+  ${installBanner()}
   ${ptVisible() ? (()=>{ const m = member(Store.me.memberId), six = ptTotals(ptFrom('6m')), s = m ? six[m.id]||0 : 0, k = ptLight(s);
     return `<a href="#/points" class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;color:var(--ink)">
       <span>🏆 ${can.admin() && PT().mode!=='on' ? '<b>활동점수 (테스트)</b> · 관리자만 보입니다' : `<b>내 활동점수</b> · 최근 6개월 <b style="color:${PT_LC[k]}">${s}점 ${PT_LN[k]}</b>`}</span><span class="btn sm pri">${can.admin() ? '관리하기' : '내 활동 보기'}</span></a>`; })() : ''}
@@ -2646,9 +2657,49 @@ function bindPoints(){
   };
 }
 
+/* ===================== 휴대폰 홈 화면 앱(바로가기) =====================
+   manifest.webmanifest + sw.js 로 '앱 설치'가 되고, 로그인은 이 기기에 저장된 회원 토큰으로 유지된다.
+   안드로이드(크롬·삼성 인터넷): 설치 버튼 → 바로 설치 창 / 아이폰: 공유 → 홈 화면에 추가 안내
+   카카오톡 등 앱 안 브라우저에서는 설치가 안 되므로 외부 브라우저로 여는 방법을 안내한다. */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt = e; if(location.hash.startsWith('#/dashboard')) render(); });
+window.addEventListener('appinstalled', ()=>{ installEvt = null; try{ localStorage.setItem('jw_app_installed','1'); }catch(e){} toast('홈 화면에 정우회 앱을 추가했습니다.'); render(); });
+if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const appOS = () => { const u = navigator.userAgent; return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(u) ? 'inapp' : /iPhone|iPad|iPod/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/i.test(u) ? 'android' : 'pc'; };
+function installBanner(){
+  if(isStandalone()) return '';
+  try{ if(localStorage.getItem('jw_app_installed') || (+localStorage.getItem('jw_app_hide')||0) > Date.now()) return ''; }catch(e){}
+  if(appOS() === 'pc' && !installEvt) return '';
+  return `<div class="panel app-banner"><img src="icons/icon-192.png" alt="" width="52" height="52">
+    <div style="flex:1 1 180px;min-width:0"><b>홈 화면에 정우회 앱 추가</b><div class="muted" style="font-size:13px">아이콘을 누르면 로그인된 상태로 바로 열립니다.</div></div>
+    <div class="row" style="gap:6px;margin-left:auto"><button class="btn pri" id="appAdd">앱 추가</button><button class="btn sm" id="appLater" title="7일 동안 숨기기">나중에</button></div></div>`;
+}
+function installGuide(){
+  const os = appOS();
+  const steps = os === 'inapp' ? `<p>지금은 카카오톡 같은 <b>앱 안의 브라우저</b>로 열려 있어 바로 추가할 수 없습니다.</p>
+      <ol><li>오른쪽 위(또는 아래) <b>⋮ 또는 공유 버튼</b>을 누릅니다.</li><li><b>다른 브라우저로 열기</b>(아이폰은 Safari, 안드로이드는 Chrome)를 누릅니다.</li>
+      <li>열린 화면에서 로그인 후, 대시보드의 <b>앱 추가</b>를 다시 누릅니다.</li></ol>`
+    : os === 'ios' ? `<p>아이폰은 <b>Safari</b>에서 아래 순서로 추가합니다.</p>
+      <ol><li>화면 아래(또는 위)의 <b>공유 버튼</b> <span style="font-size:18px">⬆︎</span>을 누릅니다.</li><li>목록을 내려 <b>홈 화면에 추가</b>를 누릅니다.</li>
+      <li>이름이 '정우회'인지 확인하고 <b>추가</b>를 누릅니다.</li><li>홈 화면의 정우회 아이콘으로 들어가 <b>한 번만 로그인</b>하면, 다음부터는 바로 열립니다.</li></ol>
+      <p class="muted" style="font-size:13px">아이폰은 홈 화면 앱과 Safari의 로그인이 따로 저장되어, 앱에서 처음 한 번은 로그인이 필요합니다.</p>`
+    : `<p>브라우저 메뉴에서 추가합니다.</p>
+      <ol><li>Chrome: 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)</li><li>삼성 인터넷: 아래 <b>≡</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b></li>
+      <li>홈 화면의 정우회 아이콘을 누르면 로그인된 상태로 열립니다.</li></ol>`;
+  openModal(`<h2>📱 홈 화면에 정우회 앱 추가</h2>${steps}<div class="row" style="justify-content:flex-end"><button class="btn pri" data-close>확인</button></div>`);
+}
+function bindInstall(){
+  if($('#appAdd')) $('#appAdd').onclick = async ()=>{
+    if(installEvt){ installEvt.prompt(); const r = await installEvt.userChoice.catch(()=>null); installEvt = null; if(r?.outcome !== 'accepted') render(); }
+    else installGuide();
+  };
+  if($('#appLater')) $('#appLater').onclick = ()=>{ try{ localStorage.setItem('jw_app_hide', String(Date.now() + 7*864e5)); }catch(e){} render(); };
+}
+
 const bind = {
   dashboard(){
-    bindRowLinks();
+    bindRowLinks(); bindInstall();
     document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{
       const go = el.dataset.go;
       if(go === 'all' || go === 'new'){ ui.q = ''; ui.type = ''; ui.year = go === 'new' ? String(new Date().getFullYear()) : ''; location.hash = '#/members'; }
