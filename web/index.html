@@ -825,6 +825,7 @@ async function enter(){
     } else if(memberMode){
       const [mid, officer] = await Promise.all([q(sb.rpc('jw_my_member_id')), q(sb.rpc('jw_is_officer'))]);
       if(!mid){ writeMemberToken(''); memberMode = false; sb = makeClient(''); return renderLogin('', '로그인이 만료되었습니다. 다시 로그인해 주세요.'); }
+      sb.rpc('jw_member_touch').then(()=>{}, ()=>{});   // 열 때마다 로그인 유지 기간을 180일로 연장 (실패해도 무시)
       Store.me = {email:'', admin:false, officer:!!officer, memberId:mid};
     } else await Store.loadMe();
     if(!Store.me.admin && !Store.me.memberId){
