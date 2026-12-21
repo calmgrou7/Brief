@@ -37,8 +37,8 @@
 - 외국인 고객에게는 주소 끝에 `#en`을 붙여 보내면 영어로 열립니다. 예) `https://calmgrou7.github.io/Brief/#en`
 - 영문 이름·소속은 `CARD.nameEn`, `CARD.companyEn`, 파트너는 `nameEn`, `personEn`, `descEn`에 넣습니다.
 
-## 기업 대표님용 1:1 미팅 페이지 (`biz.html`)
-주소: https://calmgrou7.github.io/Brief/biz.html
-- 기업 컨설팅: 법인설립 · 대출/정책자금 · 재무관리 · 기업인증
-- 기업보험: 단체보험 · CEO플랜
-- 컨설팅과 보험을 함께 보는 이유, 소개받고 싶은 대표님 유형, 상담 연락
+## BNI 1-2-1 GAINS 시트 (`121.html`)
+주소: https://calmgrou7.github.io/Brief/121.html
+- G 목표 · A 성과 · I 관심사 · N 인맥 · S 강점, 소개받고 싶은 대표님, 상대에게 여쭤볼 질문
+- 목표·성과·관심사·소속 모임은 `window.SHEET`에 채우면 표시되고, 비어 있으면 손으로 적을 빈 줄로 나옵니다
+- '인쇄 · PDF 저장' 버튼으로 A4 한 장 출력

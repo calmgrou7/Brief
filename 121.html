@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이헌영 GAINS 시트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="BNI 1-2-1 미팅용 GAINS 시트 · 이헌영 지점장 (기업 컨설팅 & 기업보험)">
+<meta property="og:title" content="이헌영 지점장 · 1-2-1 GAINS 시트">
+<meta property="og:description" content="기업 컨설팅(법인설립·정책자금·재무관리·기업인증)과 기업보험(단체보험·CEO플랜)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://calmgrou7.github.io/Brief/121.html">
+<meta property="og:image" content="https://calmgrou7.github.io/Brief/profile.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Layout: 1-2-1 미팅 테이블 위에 놓는 시트 한 장. 상록색 머리띠(사진·이름·연락처) 아래 G·A·I·N·S 다섯 칸, 이어서 소개받고 싶은 고객. 화면과 A4 인쇄 모두 지원. */
+:root{
+  --ink:#10302d; --ink-2:#1d4a45; --brass:#b8913f; --brass-ink:#8a6a24;
+  --paper:#f4f6f4; --card:#ffffff; --fg:#18211f; --muted:#5b6a66; --line:#dde4e1; --chip:#e8efec; --on-ink:#f1f5f3;
+  --display:"Gowun Batang","Nanum Myeongjo","AppleMyungjo",serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --ink:#0c2421; --ink-2:#163a36; --brass:#d4b066; --brass-ink:#d4b066; --paper:#0f1615; --card:#17201e; --fg:#e6ecea; --muted:#9aaba6; --line:#2a3633; --chip:#1f2b29; --on-ink:#eef3f1; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --ink:#0c2421; --ink-2:#163a36; --brass:#d4b066; --brass-ink:#d4b066; --paper:#0f1615; --card:#17201e; --fg:#e6ecea; --muted:#9aaba6; --line:#2a3633; --chip:#1f2b29; --on-ink:#eef3f1; color-scheme:dark; }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--fg);font:15px/1.65 var(--body);word-break:keep-all}
+img{max-width:100%}
+[hidden]{display:none!important}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+
+.head{background:var(--ink);color:var(--on-ink)}
+.head .wrap{padding-block:24px;display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:center}
+.head img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--brass);display:block}
+.head .kicker{font-size:12px;letter-spacing:.16em;color:var(--brass);font-weight:600;margin:0}
+.head h1{font-family:var(--display);font-size:30px;line-height:1.2;margin:4px 0 2px}
+.head h1 small{font-family:var(--body);font-size:14px;font-weight:500;opacity:.85;margin-left:8px}
+.head .role{margin:0;font-size:14px;opacity:.9}
+.contact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;font-variant-numeric:tabular-nums;border-top:1px solid rgb(255 255 255/.15);padding-top:12px}
+.contact span{opacity:.7;margin-right:6px}
+.contact a{text-decoration:none}
+
+main.wrap{padding-block:20px 40px;display:grid;gap:14px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.tools button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:44px 1fr;gap:14px}
+.g .L{width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--brass);font-family:var(--display);font-size:24px;font-weight:700;display:grid;place-items:center}
+.g h2{margin:0;font-size:17px;line-height:1.3}
+.g h2 small{font-size:12.5px;color:var(--muted);font-weight:500;margin-left:6px}
+.g .q{margin:2px 0 8px;font-size:13px;color:var(--muted)}
+.g ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14.5px}
+.g li::marker{color:var(--brass)}
+.g .sub{font-size:12.5px;font-weight:600;color:var(--brass-ink);margin:10px 0 4px;letter-spacing:.02em}
+.g .sub:first-of-type{margin-top:0}
+.blank{display:grid;gap:14px;padding-top:4px}
+.blank i{display:block;height:22px;border-bottom:1.5px dashed var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--chip)}
+
+.ref{background:var(--ink);color:var(--on-ink);border-radius:14px;padding:18px}
+.ref h2{margin:0 0 10px;font-size:17px}
+.ref h2 small{font-size:12.5px;font-weight:500;opacity:.75;margin-left:6px}
+.ref ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}
+.ref ol li::marker{color:var(--brass);font-weight:600}
+.ref .kw{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+.ref .kw span{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid rgb(255 255 255/.3)}
+.ref .kwt{margin:14px 0 0;font-size:12.5px;opacity:.75}
+
+.ask{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ask h2{margin:0 0 8px;font-size:16px}
+.ask ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+footer{font-size:12px;color:var(--muted)}
+footer p{margin:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--fg);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.two{display:grid;gap:14px}
+@media (min-width:640px){ .two{grid-template-columns:1fr 1fr} }
+@media (max-width:360px){ .head .wrap{grid-template-columns:72px 1fr}.head img{width:72px;height:72px}.head h1{font-size:25px} }
+@media (prefers-reduced-motion: reduce){ .toast{transition:none} }
+@media print{
+  @page{size:A4;margin:10mm}
+  :root{--paper:#fff;--card:#fff;--line:#c9d2ce;color-scheme:light}
+  body{font-size:10.5px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .head .wrap{grid-template-columns:64px 1fr;gap:12px;padding-block:10px}
+  .head img{width:64px;height:64px}
+  .head h1{font-size:22px}
+  .contact{padding-top:6px;font-size:11px}
+  .g{grid-template-columns:30px 1fr;gap:10px}
+  .g .L{width:30px;height:30px;font-size:17px;border-radius:7px}
+  .g h2,.ref h2,.ask h2{font-size:13px}
+  .g .q{margin:0 0 4px;font-size:10.5px}
+  .g .sub{margin:6px 0 2px;font-size:10.5px}
+  .blank{gap:10px}
+  .blank i{height:14px}
+  .chips span,.ref .kw span{font-size:10px;padding:2px 7px}
+  .ref ol,.ask ol{gap:2px}
+  .ref .kwt{margin-top:6px}
+  .ref .kw{margin-top:4px}
+  .tools,.toast{display:none!important}
+  main.wrap{padding-block:10px 0;gap:8px;max-width:none}
+  .head .wrap{max-width:none;padding-block:14px}
+  .g,.ref,.ask{break-inside:avoid;padding:10px 12px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .g ul,.ref ol,.ask ol{font-size:10.5px;gap:1px}
+}
+</style>
+</head>
+<body>
+
+<!-- ▼▼▼ 내용 수정은 여기서 (비어 있는 칸은 화면·인쇄에서 빈 줄로 표시됩니다) ▼▼▼ -->
+<script>
+window.SHEET = {
+  goals: [            // G 목표: 올해 사업 목표, 개인 목표
+  ],
+  accomplishments: [  // A 성과: 경력, 자격증, 수상, 주요 실적
+  ],
+  interests: [        // I 관심사: 취미, 좋아하는 것, 가족 이야기
+  ],
+  networkGroups: [    // N 인맥: 소속 모임·단체 (BNI 챕터명 등)
+  ]
+};
+</script>
+<!-- ▲▲▲ ─────────────────────────────────────── ▲▲▲ -->
+
+<header class="head">
+  <div class="wrap">
+    <img src="profile.jpg" alt="이헌영 지점장">
+    <div>
+      <p class="kicker">BNI 1-2-1 · GAINS</p>
+      <h1>이헌영<small>지점장</small></h1>
+      <p class="role">지혜로운 보험생활 · 기업 컨설팅 &amp; 기업보험</p>
+    </div>
+    <div class="contact">
+      <a href="tel:01089506400"><span>휴대폰</span>010-8950-6400</a>
+      <span style="opacity:1"><span>팩스</span>0504-006-6400</span>
+      <span style="opacity:1"><span>이메일</span>niea7@naver.com</span>
+      <a href="https://open.kakao.com/o/suQkQBlh" target="_blank" rel="noopener"><span>카카오톡</span>오픈채팅</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tools"><span>1-2-1 미팅 전에 서로 나눠 보는 시트입니다</span><span><button type="button" id="printBtn">인쇄 · PDF 저장</button> <button type="button" id="copyLink">링크 복사</button></span></div>
+
+  <div class="two">
+    <article class="g">
+      <div class="L">G</div>
+      <div><h2>목표<small>Goals</small></h2><p class="q">올해 이루고 싶은 사업 · 개인 목표</p><div id="goals"></div></div>
+    </article>
+    <article class="g">
+      <div class="L">A</div>
+      <div><h2>성과<small>Accomplishments</small></h2><p class="q">경력, 자격, 자랑하고 싶은 실적</p><div id="accomplishments"></div></div>
+    </article>
+    <article class="g">
+      <div class="L">I</div>
+      <div><h2>관심사<small>Interests</small></h2><p class="q">일 밖에서 좋아하는 것</p><div id="interests"></div></div>
+    </article>
+    <article class="g">
+      <div class="L">N</div>
+      <div>
+        <h2>인맥<small>Networks</small></h2><p class="q">함께 일하는 사람들과 모임</p>
+        <p class="sub">MOU 협약 전문가</p>
+        <div class="chips"><span>병원</span><span>세무사</span><span>노무사</span><span>공인중개사</span><span>변리사</span><span>감정평가사</span><span>골프회원권</span><span>식당</span><span>학원</span><span>제조업</span><span>쇼핑몰</span></div>
+        <p class="sub">소속 모임</p>
+        <div id="networkGroups"></div>
+      </div>
+    </article>
+  </div>
+
+  <article class="g">
+    <div class="L">S</div>
+    <div>
+      <h2>강점<small>Skills</small></h2><p class="q">대표님 회사에 도움 드릴 수 있는 일</p>
+      <div class="two">
+        <div>
+          <p class="sub">기업 컨설팅</p>
+          <ul>
+            <li><b>법인설립</b> · 법인 전환 시점 점검, 정관·자본금·임원 구성</li>
+            <li><b>대출 · 정책자금</b> · 중진공 · 소진공 · 신보 · 기보 연계</li>
+            <li><b>재무관리</b> · 재무제표, 가지급금, 현금흐름</li>
+            <li><b>기업인증</b> · 벤처 · 이노비즈 · 메인비즈 · 연구소</li>
+          </ul>
+        </div>
+        <div>
+          <p class="sub">기업보험</p>
+          <ul>
+            <li><b>단체보험</b> · 직원 상해 · 질병 보장, 근로자재해 대비</li>
+            <li><b>CEO플랜</b> · 대표 유고 대비, 임원 퇴직금 재원, 가업 승계</li>
+          </ul>
+          <p class="sub">개인 고객</p>
+          <ul>
+            <li>보험금 청구 · 보험 재설계 · 재무 컨설팅</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="ref" aria-labelledby="h-ref">
+    <h2 id="h-ref">이런 대표님을 소개해 주세요<small>Ideal referral</small></h2>
+    <ol>
+      <li>매출이 늘어 <b>법인 전환</b>을 고민하는 개인사업자</li>
+      <li><b>운전자금 · 정책자금</b>이 필요한 중소기업</li>
+      <li><b>벤처 · 이노비즈 인증</b>을 준비하는 회사</li>
+      <li>직원 5명 이상으로 <b>단체보험 · 직원 복지</b>를 알아보는 회사</li>
+      <li><b>가지급금 · 퇴직금 · 가업 승계</b>가 고민인 법인 대표</li>
+    </ol>
+    <p class="kwt">대화 중에 이런 말이 나오면 연결해 주세요</p>
+    <div class="kw"><span>"법인으로 바꿔야 하나?"</span><span>"대출 한도가 안 나와요"</span><span>"직원이 다치면 어떡하죠"</span><span>"벤처 인증 받고 싶어요"</span><span>"가지급금이 쌓였어요"</span><span>"퇴직금 준비는 어떻게?"</span></div>
+  </section>
+
+  <section class="ask" aria-labelledby="h-ask">
+    <h2 id="h-ask">오늘 대표님께 여쭤보고 싶은 것</h2>
+    <ol>
+      <li>대표님의 이상적인 고객은 누구인가요?</li>
+      <li>제가 어떤 말을 들으면 대표님을 소개하면 될까요?</li>
+      <li>대표님 고객 중에 법인 · 자금 · 직원 보험이 필요한 분이 있나요?</li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>대출 · 정책자금 · 인증은 각 기관의 심사 결과에 따릅니다. 보험 계약 시 상품설명서와 약관을 확인하시기 바랍니다.</p>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  const S = window.SHEET, $ = id => document.getElementById(id);
+  function fill(id, items, lines){
+    const box = $(id); box.textContent = "";
+    if (items && items.length) { const ul = document.createElement("ul"); items.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }); box.appendChild(ul); }
+    else { const b = document.createElement("div"); b.className = "blank"; for (let i = 0; i < lines; i++) b.appendChild(document.createElement("i")); box.appendChild(b); }
+  }
+  fill("goals", S.goals, 3); fill("accomplishments", S.accomplishments, 3); fill("interests", S.interests, 2); fill("networkGroups", S.networkGroups, 1);
+  let tt; const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); };
+  $("printBtn").onclick = () => window.print();
+  $("copyLink").onclick = () => {
+    const u = location.href.split("#")[0];
+    const ok = () => toast("링크를 복사했어요");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, () => toast(u)); else toast(u);
+  };
+})();
+</script>
+</body>
+</html>
