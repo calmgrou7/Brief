@@ -69,6 +69,7 @@ input:focus,textarea:focus{outline:2px solid #c9d8f2;border-color:var(--brand-2)
         <label>업종<input name="industry" maxlength="80" placeholder="예: 유통, 보험업"></label>
         <label>홈페이지<input name="website" maxlength="200" placeholder="www.example.co.kr"></label>
         <label class="full">회사 주소<input name="address" maxlength="200" autocomplete="street-address"></label>
+        <label class="full">사업 소개 <span style="font-weight:400;font-size:12px;color:var(--sub)">(회사·사업 소개, 주요 제품·서비스, 강점, 찾는 거래처나 협업 분야 등)</span><textarea name="intro" rows="5" maxlength="2000" placeholder="예) 부산·경남 지역 위생용품·일회용품 전문 유통 20년. 식당·병원·관공서 납품. 정우회 회원사 대량 주문 시 특별 단가 제공."></textarea></label>
       </div>
     </div>
 
@@ -166,7 +167,7 @@ $('#f').onsubmit = async e=>{
     const row = {id, name, phone, company, agreed:true,
       birth_year:(fd.birth_year||'').trim(), email:(fd.email||'').trim(), recommender:(fd.recommender||'').trim(),
       title:(fd.title||'').trim(), products:(fd.products||'').trim(), industry:(fd.industry||'').trim(),
-      website:(fd.website||'').trim(), address:(fd.address||'').trim(), message:(fd.message||'').trim(),
+      website:(fd.website||'').trim(), address:(fd.address||'').trim(), intro:(fd.intro||'').trim(), message:(fd.message||'').trim(),
       photo_path:paths.photo||'', company_image_path:paths.companyImage||'', card_image_path:paths.cardImage||''};
     const {error} = await sb.from('jw_applications').insert(row);
     if(error) throw new Error('제출하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.');

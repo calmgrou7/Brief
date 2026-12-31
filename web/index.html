@@ -117,6 +117,14 @@ th.sortable .ar{font-size:10px;margin-left:3px;opacity:.35} th.sortable.on .ar{o
 .toast{position:fixed;top:16px;max-width:calc(100% - 32px);text-align:center;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:30;font-size:14px}
 body.gate aside{display:none} body.gate .app{grid-template-columns:minmax(0,1fr)}
 .gate-box{max-width:400px;margin:12vh auto 0}
+.gate-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:10px;padding:4px;margin-bottom:18px}
+.gate-tabs button{border:0;background:none;border-radius:8px;min-height:42px;font-weight:700;color:var(--sub);cursor:pointer}
+.gate-tabs button.on{background:#fff;color:var(--brand);box-shadow:var(--shadow)}
+.gate-steps{list-style:none;counter-reset:s;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.gate-steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:10px 12px}
+.gate-steps li::before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.gate-steps span{font-size:12.5px;color:var(--sub)}
+
 #who{margin-top:24px;padding:12px;border-top:1px solid rgba(255,255,255,.15);font-size:12px;color:#c9d5ea;word-break:break-all}
 #who button{margin-top:8px;background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
 .input:disabled{background:#f3f4f6;color:#8a93a3}
@@ -740,7 +748,16 @@ function renderGate(html){
     <small style="color:var(--sub);opacity:1">기업가 대표 모임 · 회원 전용</small></div>${html}</div>`;
 }
 function renderLogin(msg='', note=''){
-  renderGate(`<h2 style="margin-bottom:6px">회원 로그인</h2>
+  renderGate(`<div class="gate-tabs" role="tablist"><button type="button" class="on" data-gt="login">회원 로그인</button><button type="button" data-gt="new">신규회원</button></div>
+    <div id="gt-new" hidden>
+      <h2 style="margin-bottom:6px">신규회원 등록</h2>
+      <p class="muted" style="font-size:14px;line-height:1.6;margin:0 0 12px">정우회에 새로 오신 분은 회원 정보를 직접 등록해 주세요. 운영진이 확인하고 승인하면 회원명부에 올라가 모든 회원과 공유됩니다.</p>
+      <ol class="gate-steps"><li><b>회원 정보 등록</b><span>이름·연락처·회사·사업 소개·사진</span></li><li><b>운영진 승인</b><span>확인 후 회원명부에 등록</span></li><li><b>로그인</b><span>이름 + 휴대폰 번호 뒷 4자리</span></li></ol>
+      <a href="join.html" class="btn pri" style="display:block;text-align:center;padding:12px">회원 정보 등록하기 →</a>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">이미 등록 신청을 하셨다면 승인 후 '회원 로그인' 탭에서 로그인해 주세요.</p>
+    </div>
+    <div id="gt-login">
+    <h2 style="margin-bottom:6px">회원 로그인</h2>
     ${note?`<p style="font-size:13px;color:var(--warn);margin:0 0 10px">${note}</p>`:''}
     <form id="mf1"><label class="muted" style="font-size:13px">이름</label>
       <div class="row" style="margin:6px 0 10px;flex-wrap:nowrap"><input class="input" name="name" required autocomplete="name" placeholder="예: 홍길동" style="flex:1">
@@ -750,7 +767,7 @@ function renderLogin(msg='', note=''){
       <input class="input" type="password" name="pw" required autocomplete="current-password" placeholder="처음이면 휴대폰 번호 뒷 4자리" style="width:100%;margin:6px 0 12px">
       <button class="btn pri" style="width:100%">로그인</button></form>
     <p class="muted" style="font-size:12.5px;margin:10px 0 0;line-height:1.6">처음 비밀번호는 <b>휴대폰 번호 뒷 4자리</b>입니다. 처음 로그인하면 새 비밀번호로 바꿔 주세요.<br>비밀번호를 잊으셨으면 운영진에게 초기화를 요청하세요.</p>
-    <a href="join.html" class="btn" style="display:block;text-align:center;margin-top:14px;border-color:var(--accent);background:#fffaf0;color:var(--ink)">처음 오셨나요? <b>신규 회원 등록 신청</b> →</a>
+    </div>
     <details style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px"><summary class="muted" style="cursor:pointer;font-size:13px">관리자 접속 코드</summary>
     <form id="kf" style="margin-top:12px"><input class="input" type="password" name="code" required autocomplete="off" placeholder="접속 코드 입력" style="width:100%;margin:0 0 10px">
     <button class="btn" style="width:100%">관리자로 들어가기</button></form></details>
@@ -765,6 +782,13 @@ function renderLogin(msg='', note=''){
     document.querySelectorAll('[data-pick]').forEach(b=>b.classList.toggle('pri', b.dataset.pick===c.id));
     $('#mf2').style.display = ''; $('#mf2 input').focus();
   };
+  document.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{
+    const nw = b.dataset.gt === 'new';
+    document.querySelectorAll('[data-gt]').forEach(x=>x.classList.toggle('on', x === b));
+    $('#gt-new').hidden = !nw; $('#gt-login').hidden = nw;
+    document.querySelectorAll('.gate-box details').forEach(d=>d.hidden = nw);
+  });
+  if(location.hash === '#new') document.querySelector('[data-gt="new"]').click();
   $('#mf1').onsubmit = async e=>{
     e.preventDefault();
     const name = new FormData(e.target).get('name').trim();
@@ -772,7 +796,7 @@ function renderLogin(msg='', note=''){
     if(name.length < 2) return toast('이름을 정확히 입력해 주세요.');
     const {data, error} = await sb.rpc('jw_login_candidates', {p_name:name});
     if(error) return toast('지금은 회원 로그인을 사용할 수 없습니다. 운영진에게 문의해 주세요.');
-    if(!data || !data.length){ $('#mpick').innerHTML = `<p style="font-size:13px;color:var(--warn);margin:0 0 10px;line-height:1.6">'${esc(name)}' 이름으로 등록된 회원이 없습니다.<br>신규 회원이시면 <a href="join.html"><b>회원 등록 신청</b></a>을 해 주세요.</p>`; return; }
+    if(!data || !data.length){ $('#mpick').innerHTML = `<p style="font-size:13px;color:var(--warn);margin:0 0 10px;line-height:1.6">'${esc(name)}' 이름으로 등록된 회원이 없습니다.<br>신규회원이시면 위의 <b>신규회원</b> 탭에서 등록해 주세요.</p>`; return; }
     const label = c => [c.company, c.joined ? c.joined.replace('-','.') + ' 입회' : c.is_founder ? '창립회원' : ''].filter(Boolean).join(' · ');
     if(data.length === 1){
       $('#mpick').innerHTML = `<p style="margin:0 0 10px"><b>${esc(data[0].name)}</b> <span class="muted">${esc(label(data[0]))}</span></p>`;
@@ -1646,10 +1670,12 @@ async function reviewApplication(a){
   openModal(`<h2>가입 신청 검토 — ${esc(a.name)}</h2>
     ${dup.length?`<div class="panel" style="background:#fff7f5;border-color:#f0b3a7;padding:10px 12px;margin-bottom:12px;font-size:13px">⚠️ 이름 또는 휴대폰이 같은 회원이 이미 있습니다: ${dup.map(m=>memberLink(m)).join(', ')}</div>`:''}
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">${thumb('photo','인물 사진')}${thumb('companyImage','회사 이미지')}${thumb('cardImage','명함')}</div>
-    <table style="margin-bottom:14px">${row('휴대폰',a.phone)}${row('출생연도',a.birth_year)}${row('이메일',a.email)}${row('회사',a.company+(a.title?' · '+a.title:''))}
-      ${row('제품·서비스',a.products)}${row('업종',a.industry)}${row('홈페이지',a.website)}${row('주소',a.address)}${row('추천인(입력)',a.recommender)}${row('하고 싶은 말',a.message)}
-      ${row('신청 시각',a.created_at.slice(0,16).replace('T',' '))}</table>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">신청 내용을 확인하고, 고칠 곳이 있으면 바로 고친 뒤 승인하세요. 승인하면 회원명부에 등록되어 모든 회원에게 보입니다.</p>
+    <table style="margin-bottom:14px">${row('추천인(입력)',a.recommender)}${row('하고 싶은 말',a.message)}${row('신청 시각',a.created_at.slice(0,16).replace('T',' '))}</table>
     <form class="form" id="apf">
+      ${[['name','이름 *'],['birth_year','출생연도'],['company','회사명 *'],['title','회사 직함'],['products','제품(서비스)','full'],['industry','업종'],['phone','휴대폰 *'],['email','이메일'],['website','홈페이지'],['address','주소','full']]
+        .map(([k,l,c])=>`<label class="${c||''}">${l}<input class="input" name="e_${k}" value="${esc(a[k]||'')}"></label>`).join('')}
+      <label class="full">사업 소개<textarea class="input" name="e_intro" rows="4" maxlength="2000">${esc(a.intro||'')}</textarea></label>
       <label>추천인 연결<select class="input" name="guardianId"><option value="">없음</option>${opts}</select></label>
       <label>입회월<input class="input" type="month" name="joined" value="${ym}" required></label>
       <label class="full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="isNew" checked> 신입회원으로 표시</label>
@@ -1663,7 +1689,9 @@ async function reviewApplication(a){
       const f = Object.fromEntries(new FormData(e.target));
       const btn = e.submitter; btn.disabled = true; btn.textContent = '등록 중…';
       try{
-        const memberId = await approveApplication(a, {guardianId:f.guardianId, joined:f.joined, isNew:'isNew' in f});
+        const ed = {...a}; ['name','birth_year','company','title','products','industry','phone','email','website','address','intro'].forEach(k=>ed[k] = (f['e_'+k]||'').trim());
+        if(!ed.name || !ed.company || ed.phone.replace(/\D/g,'').length < 9){ btn.disabled = false; btn.textContent = '승인 → 회원 등록'; return toast('이름·회사명·휴대폰을 확인해 주세요.'); }
+        const memberId = await approveApplication(ed, {guardianId:f.guardianId, joined:f.joined, isNew:'isNew' in f});
         closeModal(); toast(`${a.name}님을 회원으로 등록했습니다.`);
         await Store.load(); location.hash = '#/member/' + memberId;
       }catch(err){ btn.disabled = false; btn.textContent = '승인 → 회원 등록'; }
@@ -1682,7 +1710,7 @@ async function approveApplication(a, {guardianId, joined, isNew}){
   const memo = [a.message ? `가입 신청 메시지: ${a.message}` : '', emailTaken ? `신청 이메일(중복으로 로그인 이메일 미등록): ${email}` : '']
     .filter(Boolean).join('\n');
   const [row] = await q(sb.from('jw_members').insert({name:a.name.trim(), phone:a.phone, birth_year:a.birth_year||'', company:a.company,
-    title:a.title||'', products:a.products||'', industry:a.industry||'', website:a.website||'', address:a.address||'',
+    title:a.title||'', products:a.products||'', industry:a.industry||'', website:a.website||'', address:a.address||'', intro:a.intro||'',
     email:emailTaken ? '' : email, joined, guardian_id:guardianId||null, is_new:!!isNew, memo}).select('id'));
   const patch = {};
   for(const [kind, col] of Object.entries(APP_IMG)){
