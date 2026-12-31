@@ -750,6 +750,7 @@ function renderLogin(msg='', note=''){
       <input class="input" type="password" name="pw" required autocomplete="current-password" placeholder="처음이면 휴대폰 번호 뒷 4자리" style="width:100%;margin:6px 0 12px">
       <button class="btn pri" style="width:100%">로그인</button></form>
     <p class="muted" style="font-size:12.5px;margin:10px 0 0;line-height:1.6">처음 비밀번호는 <b>휴대폰 번호 뒷 4자리</b>입니다. 처음 로그인하면 새 비밀번호로 바꿔 주세요.<br>비밀번호를 잊으셨으면 운영진에게 초기화를 요청하세요.</p>
+    <a href="join.html" class="btn" style="display:block;text-align:center;margin-top:14px;border-color:var(--accent);background:#fffaf0;color:var(--ink)">처음 오셨나요? <b>신규 회원 등록 신청</b> →</a>
     <details style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px"><summary class="muted" style="cursor:pointer;font-size:13px">관리자 접속 코드</summary>
     <form id="kf" style="margin-top:12px"><input class="input" type="password" name="code" required autocomplete="off" placeholder="접속 코드 입력" style="width:100%;margin:0 0 10px">
     <button class="btn" style="width:100%">관리자로 들어가기</button></form></details>
@@ -771,7 +772,7 @@ function renderLogin(msg='', note=''){
     if(name.length < 2) return toast('이름을 정확히 입력해 주세요.');
     const {data, error} = await sb.rpc('jw_login_candidates', {p_name:name});
     if(error) return toast('지금은 회원 로그인을 사용할 수 없습니다. 운영진에게 문의해 주세요.');
-    if(!data || !data.length) return toast('등록된 회원 이름이 아닙니다. 이름을 확인해 주세요.');
+    if(!data || !data.length){ $('#mpick').innerHTML = `<p style="font-size:13px;color:var(--warn);margin:0 0 10px;line-height:1.6">'${esc(name)}' 이름으로 등록된 회원이 없습니다.<br>신규 회원이시면 <a href="join.html"><b>회원 등록 신청</b></a>을 해 주세요.</p>`; return; }
     const label = c => [c.company, c.joined ? c.joined.replace('-','.') + ' 입회' : c.is_founder ? '창립회원' : ''].filter(Boolean).join(' · ');
     if(data.length === 1){
       $('#mpick').innerHTML = `<p style="margin:0 0 10px"><b>${esc(data[0].name)}</b> <span class="muted">${esc(label(data[0]))}</span></p>`;

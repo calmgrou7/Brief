@@ -172,7 +172,7 @@ $('#f').onsubmit = async e=>{
     if(error) throw new Error('제출하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.');
     $('#app').innerHTML = `<div class="top"><h1>정우회 회원 등록</h1></div>
       <div class="panel done"><div class="big">✅</div><h2 style="margin-top:10px">${esc(name)}님, 등록 신청이 접수되었습니다.</h2>
-      <p style="color:var(--sub);line-height:1.7">운영진이 확인한 뒤 회원명부에 등록해 드립니다.<br>감사합니다.</p></div>`;
+      <p style="color:var(--sub);line-height:1.7">운영진이 확인한 뒤 회원명부에 등록해 드립니다.<br>등록이 끝나면 <b>이름</b>과 <b>휴대폰 번호 뒷 4자리</b>로 로그인하실 수 있습니다.</p><p><a href="index.html" style="font-weight:700">로그인 화면으로 →</a></p></div>`;
     window.scrollTo(0,0);
   }catch(ex){
     err(ex.message || '제출 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.');
